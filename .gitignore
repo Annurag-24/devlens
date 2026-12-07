@@ -1,0 +1,81 @@
+# Dart / Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+pubspec.lock
+build/
+*.g.dart
+*.freezed.dart
+
+# macOS
+macos/Flutter/ephemeral/
+macos/Flutter/GeneratedPluginRegistrant.swift
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+Pods/
+.DS_Store
+*.swp
+
+# Windows
+windows/flutter/ephemeral/
+
+# Android
+android/.gradle/
+android/app/release/
+local.properties
+.gradle/
+*.jks
+*.keystore
+*.apk
+*.aab
+google-services.json
+
+# iOS
+ios/Flutter/ephemeral/
+ios/Pods/
+ios/.symlinks/
+*.ipa
+
+# Xcode
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+xcuserdata/
+*.xccheckout
+*.moved-to-trash
+DerivedData/
+
+# Intellij / Android Studio
+*.iml
+.idea/
+*.ipr
+*.iws
+
+# VS Code
+.vscode/
+
+# Coverage
+coverage/
+lcov.info
+
+# Pub
+.pub-cache/
+.pub/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Temporary
+*.tmp
+*.temp

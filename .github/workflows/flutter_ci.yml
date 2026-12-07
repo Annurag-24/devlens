@@ -1,0 +1,98 @@
+name: Flutter CI
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'apps/desktop/**'
+      - 'packages/**'
+      - '.github/workflows/flutter_ci.yml'
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'apps/desktop/**'
+      - 'packages/**'
+
+jobs:
+  analyze:
+    name: Format & Analyze
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies (desktop)
+        working-directory: apps/desktop
+        run: flutter pub get
+
+      - name: Check formatting (desktop)
+        working-directory: apps/desktop
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Analyze (desktop)
+        working-directory: apps/desktop
+        run: flutter analyze --fatal-infos
+
+  protocol_tests:
+    name: Protocol Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: '3.13.7'
+
+      - name: Install dependencies
+        working-directory: packages/devlens_protocol
+        run: dart pub get
+
+      - name: Check formatting
+        working-directory: packages/devlens_protocol
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Analyze
+        working-directory: packages/devlens_protocol
+        run: dart analyze --fatal-infos
+
+      - name: Run tests
+        working-directory: packages/devlens_protocol
+        run: dart test
+
+  build_macos:
+    name: Build macOS
+    runs-on: macos-latest
+    needs: analyze
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        working-directory: apps/desktop
+        run: flutter pub get
+
+      - name: Build macOS (debug)
+        working-directory: apps/desktop
+        run: flutter build macos --debug
+
+  license_scan:
+    name: License Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify Apache 2.0 license exists
+        run: |
+          test -f LICENSE
+          grep -q "Apache License" LICENSE
+          echo "License check passed"

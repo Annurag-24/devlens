@@ -73,7 +73,7 @@ jobs:
           cat DevLens-macos-${{ github.ref_name }}.zip.sha256
 
       - name: Upload macOS artifact
-        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fca4c35e18fc5cfb0d4c # v4.6.0
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.0
         with:
           name: DevLens-macos-${{ github.ref_name }}
           path: |
@@ -137,7 +137,7 @@ jobs:
         run: bash scripts/sign_and_notarize.sh
 
       - name: Upload signed DMG
-        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fca4c35e18fc5cfb0d4c # v4.6.0
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.0
         with:
           name: DevLens-${{ github.ref_name }}-macos-signed
           path: |

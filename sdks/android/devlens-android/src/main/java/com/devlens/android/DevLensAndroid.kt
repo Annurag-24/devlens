@@ -1,6 +1,7 @@
 package com.devlens.android
 
 import android.app.Application
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import com.devlens.android.custom.CustomEventCapture
 import com.devlens.android.device.AndroidDeviceCollector
@@ -28,6 +29,11 @@ object DevLensAndroid {
     val activeCorrelationId: String? get() = correlationStack.get()
 
     fun init(application: Application, config: DevLensAndroidConfig) {
+        // Safety gate: never activate in release builds unless explicitly opted in.
+        // Prevents accidental data capture in production.
+        val isDebuggable = application.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+        if (!isDebuggable && !config.enableInRelease) return
+
         if (initialized) return
         synchronized(this) {
             if (initialized) return

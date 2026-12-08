@@ -22,16 +22,18 @@ object NetworkEventBuilder {
     ): String {
         val parsedUrl = parseUrl(url)
         val redactedHeaders = NetworkRedactor.redactHeaders(headers)
+        val redactedQueryParams = NetworkRedactor.redactQueryParams(parsedUrl.queryParams)
+        val redactedUrl = NetworkRedactor.redactUrl(url)
 
         val payload = JSONObject().apply {
             put("requestId", requestId)
             put("method", method.uppercase())
-            put("url", url)
+            put("url", redactedUrl)
             put("scheme", parsedUrl.scheme)
             put("host", parsedUrl.host)
             put("port", parsedUrl.port)
             put("path", parsedUrl.path)
-            put("queryParameters", JSONObject(parsedUrl.queryParams))
+            put("queryParameters", JSONObject(redactedQueryParams))
             put("requestHeaders", JSONObject(redactedHeaders))
             if (body != null) put("requestBody", body)
             put("requestBodyTruncated", bodyTruncated)

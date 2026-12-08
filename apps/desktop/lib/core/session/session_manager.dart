@@ -22,12 +22,15 @@ class SessionManager {
   final _clientToSession = <String, String>{};
 
   final _sessionCreatedController = StreamController<DebugSession>.broadcast();
-  final _sessionTerminatedController = StreamController<DebugSession>.broadcast();
+  final _sessionTerminatedController =
+      StreamController<DebugSession>.broadcast();
 
-  Map<String, DebugSession> get activeSessions => Map.unmodifiable(_activeSessions);
+  Map<String, DebugSession> get activeSessions =>
+      Map.unmodifiable(_activeSessions);
 
   Stream<DebugSession> get sessionCreated => _sessionCreatedController.stream;
-  Stream<DebugSession> get sessionTerminated => _sessionTerminatedController.stream;
+  Stream<DebugSession> get sessionTerminated =>
+      _sessionTerminatedController.stream;
 
   Future<DebugSession> createSession({
     required SessionHello hello,

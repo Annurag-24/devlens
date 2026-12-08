@@ -134,13 +134,17 @@ class AppDatabase {
       )
     ''');
 
-    await db.execute('CREATE INDEX idx_sessions_device ON sessions (device_id)');
-    await db.execute('CREATE INDEX idx_sessions_started ON sessions (started_at DESC)');
-    await db.execute('CREATE INDEX idx_network_session ON network_records (session_id)');
     await db
-        .execute('CREATE INDEX idx_network_timestamp ON network_records (request_timestamp DESC)');
+        .execute('CREATE INDEX idx_sessions_device ON sessions (device_id)');
+    await db.execute(
+        'CREATE INDEX idx_sessions_started ON sessions (started_at DESC)');
+    await db.execute(
+        'CREATE INDEX idx_network_session ON network_records (session_id)');
+    await db.execute(
+        'CREATE INDEX idx_network_timestamp ON network_records (request_timestamp DESC)');
     await db.execute('CREATE INDEX idx_logs_session ON logs (session_id)');
-    await db.execute('CREATE INDEX idx_logs_timestamp ON logs (timestamp DESC)');
+    await db
+        .execute('CREATE INDEX idx_logs_timestamp ON logs (timestamp DESC)');
     await db.execute('CREATE INDEX idx_logs_level ON logs (level)');
     await _createPerformanceTables(db);
     await _createTimelineTables(db);
@@ -148,7 +152,8 @@ class AppDatabase {
     await _createCustomEventsTables(db);
   }
 
-  static Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+  static Future<void> _onUpgrade(
+      Database db, int oldVersion, int newVersion) async {
     if (oldVersion < 2) {
       await _createPerformanceTables(db);
     }
@@ -196,10 +201,14 @@ class AppDatabase {
       )
     ''');
 
-    await db.execute('CREATE INDEX idx_frame_session ON frame_metrics (session_id)');
-    await db.execute('CREATE INDEX idx_frame_timestamp ON frame_metrics (batch_timestamp DESC)');
-    await db.execute('CREATE INDEX idx_memory_session ON memory_metrics (session_id)');
-    await db.execute('CREATE INDEX idx_memory_timestamp ON memory_metrics (timestamp DESC)');
+    await db.execute(
+        'CREATE INDEX idx_frame_session ON frame_metrics (session_id)');
+    await db.execute(
+        'CREATE INDEX idx_frame_timestamp ON frame_metrics (batch_timestamp DESC)');
+    await db.execute(
+        'CREATE INDEX idx_memory_session ON memory_metrics (session_id)');
+    await db.execute(
+        'CREATE INDEX idx_memory_timestamp ON memory_metrics (timestamp DESC)');
   }
 
   static Future<void> _createTimelineTables(Database db) async {
@@ -282,13 +291,18 @@ class AppDatabase {
       )
     ''');
 
-    await db.execute('CREATE INDEX idx_db_conn_session ON db_connections (session_id)');
-    await db.execute('CREATE INDEX idx_db_queries_session ON db_queries (session_id)');
-    await db
-        .execute('CREATE INDEX idx_db_queries_started ON db_queries (started_at DESC)');
-    await db.execute('CREATE INDEX idx_db_queries_slow ON db_queries (slow_query_level, duration_ms DESC)');
-    await db.execute('CREATE INDEX idx_db_queries_dbid ON db_queries (database_id, started_at DESC)');
-    await db.execute('CREATE INDEX idx_db_schemas_dbid ON db_schemas (database_id, captured_at DESC)');
+    await db.execute(
+        'CREATE INDEX idx_db_conn_session ON db_connections (session_id)');
+    await db.execute(
+        'CREATE INDEX idx_db_queries_session ON db_queries (session_id)');
+    await db.execute(
+        'CREATE INDEX idx_db_queries_started ON db_queries (started_at DESC)');
+    await db.execute(
+        'CREATE INDEX idx_db_queries_slow ON db_queries (slow_query_level, duration_ms DESC)');
+    await db.execute(
+        'CREATE INDEX idx_db_queries_dbid ON db_queries (database_id, started_at DESC)');
+    await db.execute(
+        'CREATE INDEX idx_db_schemas_dbid ON db_schemas (database_id, captured_at DESC)');
   }
 
   static Future<void> _createCustomEventsTables(Database db) async {
@@ -309,9 +323,12 @@ class AppDatabase {
       )
     ''');
 
-    await db.execute('CREATE INDEX idx_custom_events_session ON custom_events (session_id)');
-    await db.execute('CREATE INDEX idx_custom_events_timestamp ON custom_events (timestamp DESC)');
-    await db.execute('CREATE INDEX idx_custom_events_name ON custom_events (event_name)');
+    await db.execute(
+        'CREATE INDEX idx_custom_events_session ON custom_events (session_id)');
+    await db.execute(
+        'CREATE INDEX idx_custom_events_timestamp ON custom_events (timestamp DESC)');
+    await db.execute(
+        'CREATE INDEX idx_custom_events_name ON custom_events (event_name)');
   }
 
   Future<void> close() async {

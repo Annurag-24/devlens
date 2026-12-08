@@ -34,7 +34,8 @@ class DatabaseScreen extends ConsumerWidget {
       final current = ref.read(_dbSessionProvider);
       if (current == null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          ref.read(_dbSessionProvider.notifier).state = sessions.first.sessionId;
+          ref.read(_dbSessionProvider.notifier).state =
+              sessions.first.sessionId;
         });
       }
     }
@@ -132,10 +133,11 @@ class _DatabaseSidebar extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-                SpacingTokens.md, SpacingTokens.md, SpacingTokens.md, SpacingTokens.sm),
+            padding: const EdgeInsets.fromLTRB(SpacingTokens.md,
+                SpacingTokens.md, SpacingTokens.md, SpacingTokens.sm),
             child: Text('DATABASES',
-                style: TypographyTokens.labelSmall.copyWith(color: colors.textTertiary)),
+                style: TypographyTokens.labelSmall
+                    .copyWith(color: colors.textTertiary)),
           ),
           if (connections.isEmpty)
             const Padding(
@@ -239,17 +241,13 @@ class _DatabaseDetailState extends ConsumerState<_DatabaseDetail> {
         Expanded(
           child: switch (_tabIndex) {
             0 => _OverviewTab(
-                sessionId: widget.sessionId,
-                databaseId: widget.databaseId),
+                sessionId: widget.sessionId, databaseId: widget.databaseId),
             1 => _SchemaTab(
-                sessionId: widget.sessionId,
-                databaseId: widget.databaseId),
+                sessionId: widget.sessionId, databaseId: widget.databaseId),
             2 => _QueryHistoryTab(
-                sessionId: widget.sessionId,
-                databaseId: widget.databaseId),
+                sessionId: widget.sessionId, databaseId: widget.databaseId),
             3 => _SlowQueriesTab(
-                sessionId: widget.sessionId,
-                databaseId: widget.databaseId),
+                sessionId: widget.sessionId, databaseId: widget.databaseId),
             _ => const SizedBox.shrink(),
           },
         ),
@@ -267,18 +265,15 @@ class _OverviewTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).extension<DevLensColorExtension>()!;
-    final queries =
-        ref.watch(databaseQueriesProvider(sessionId)).value ?? [];
+    final queries = ref.watch(databaseQueriesProvider(sessionId)).value ?? [];
     final filtered = queries.where((q) => q.databaseId == databaseId).toList();
-    final slow = filtered
-        .where((q) => q.slowQueryLevel != SlowQueryLevel.normal)
-        .length;
+    final slow =
+        filtered.where((q) => q.slowQueryLevel != SlowQueryLevel.normal).length;
     final errors =
         filtered.where((q) => q.status == DatabaseQueryStatus.error).length;
     final avgMs = filtered.isEmpty
         ? 0
-        : (filtered.fold(0, (sum, q) => sum + q.durationMs) ~/
-            filtered.length);
+        : (filtered.fold(0, (sum, q) => sum + q.durationMs) ~/ filtered.length);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(SpacingTokens.lg),
@@ -398,11 +393,11 @@ class _SchemaViewState extends State<_SchemaView> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-                SpacingTokens.md, SpacingTokens.md, SpacingTokens.md, SpacingTokens.sm),
+            padding: const EdgeInsets.fromLTRB(SpacingTokens.md,
+                SpacingTokens.md, SpacingTokens.md, SpacingTokens.sm),
             child: Text('TABLES',
-                style:
-                    TypographyTokens.labelSmall.copyWith(color: colors.textTertiary)),
+                style: TypographyTokens.labelSmall
+                    .copyWith(color: colors.textTertiary)),
           ),
           Expanded(
             child: ListView.builder(
@@ -476,7 +471,8 @@ class _TableSchemaDetail extends StatelessWidget {
                       Text(c.declaredType),
                       Text(c.isNullable ? 'YES' : 'NO'),
                       c.isPrimaryKey
-                          ? const DlBadge(label: 'PK', variant: DlBadgeVariant.info)
+                          ? const DlBadge(
+                              label: 'PK', variant: DlBadgeVariant.info)
                           : const SizedBox.shrink(),
                     ])
                 .toList(),
@@ -497,7 +493,8 @@ class _TableSchemaDetail extends StatelessWidget {
                   .map((idx) => [
                         Text(idx.name),
                         idx.isUnique
-                            ? const DlBadge(label: 'YES', variant: DlBadgeVariant.success)
+                            ? const DlBadge(
+                                label: 'YES', variant: DlBadgeVariant.success)
                             : const Text('NO'),
                         Text(idx.columns.join(', ')),
                       ])
@@ -532,8 +529,9 @@ class _QueryHistoryTab extends ConsumerWidget {
             .toList();
 
     final selectedId = ref.watch(_selectedQueryIdProvider);
-    final selectedQuery =
-        selectedId != null ? filtered.where((q) => q.queryId == selectedId).firstOrNull : null;
+    final selectedQuery = selectedId != null
+        ? filtered.where((q) => q.queryId == selectedId).firstOrNull
+        : null;
 
     return DlSplitPane(
       initialRatio: 0.6,
@@ -546,7 +544,8 @@ class _QueryHistoryTab extends ConsumerWidget {
         ],
         rows: filtered
             .map((q) => [
-                  DlBadge(label: q.operation.name.toUpperCase().substring(0, 3)),
+                  DlBadge(
+                      label: q.operation.name.toUpperCase().substring(0, 3)),
                   Text(
                     q.normalizedSql ?? '(no sql)',
                     overflow: TextOverflow.ellipsis,
@@ -555,13 +554,16 @@ class _QueryHistoryTab extends ConsumerWidget {
                       style: TextStyle(
                           color: _durationColor(q.slowQueryLevel, context))),
                   q.status == DatabaseQueryStatus.error
-                      ? const DlBadge(label: 'ERR', variant: DlBadgeVariant.danger)
-                      : const DlBadge(label: 'OK', variant: DlBadgeVariant.success),
+                      ? const DlBadge(
+                          label: 'ERR', variant: DlBadgeVariant.danger)
+                      : const DlBadge(
+                          label: 'OK', variant: DlBadgeVariant.success),
                 ])
             .toList(),
         selectedIndex: selectedId != null
-            ? filtered.indexWhere((q) => q.queryId == selectedId).let(
-                (i) => i == -1 ? null : i)
+            ? filtered
+                .indexWhere((q) => q.queryId == selectedId)
+                .let((i) => i == -1 ? null : i)
             : null,
         onRowTap: (i) {
           if (i < filtered.length) {
@@ -592,7 +594,9 @@ class _QueryHistoryTab extends ConsumerWidget {
       case SlowQueryLevel.slow:
         return Colors.orange;
       case SlowQueryLevel.normal:
-        return Theme.of(context).extension<DevLensColorExtension>()!.textPrimary;
+        return Theme.of(context)
+            .extension<DevLensColorExtension>()!
+            .textPrimary;
     }
   }
 }
@@ -615,7 +619,8 @@ class _QueryDetailPanel extends StatelessWidget {
               DlBadge(label: query.operation.name.toUpperCase()),
               const SizedBox(width: SpacingTokens.sm),
               Text('${query.durationMs}ms',
-                  style: TypographyTokens.bodyMediumMono.copyWith(color: colors.textSecondary)),
+                  style: TypographyTokens.bodyMediumMono
+                      .copyWith(color: colors.textSecondary)),
               if (query.slowQueryLevel != SlowQueryLevel.normal) ...[
                 const SizedBox(width: SpacingTokens.sm),
                 DlBadge(
@@ -656,9 +661,7 @@ class _QueryDetailPanel extends StatelessWidget {
             const SizedBox(height: SpacingTokens.xs),
             Wrap(
               spacing: SpacingTokens.xs,
-              children: query.tableNames
-                  .map((t) => DlBadge(label: t))
-                  .toList(),
+              children: query.tableNames.map((t) => DlBadge(label: t)).toList(),
             ),
             const SizedBox(height: SpacingTokens.md),
           ],

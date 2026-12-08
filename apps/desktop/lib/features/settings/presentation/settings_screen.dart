@@ -99,10 +99,12 @@ class _SettingsSidebar extends StatelessWidget {
             onTap: () => onSelected(i),
             child: Container(
               height: SpacingTokens.itemHeight,
-              margin: const EdgeInsets.symmetric(horizontal: SpacingTokens.xs, vertical: 1),
+              margin: const EdgeInsets.symmetric(
+                  horizontal: SpacingTokens.xs, vertical: 1),
               padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.sm),
               decoration: BoxDecoration(
-                color: isSelected ? colors.sidebarItemActive : Colors.transparent,
+                color:
+                    isSelected ? colors.sidebarItemActive : Colors.transparent,
                 borderRadius: BorderRadius.circular(6),
               ),
               alignment: Alignment.centerLeft,
@@ -131,7 +133,9 @@ class _SectionTitle extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: TypographyTokens.titleMedium.copyWith(color: colors.textPrimary)),
+        Text(title,
+            style: TypographyTokens.titleMedium
+                .copyWith(color: colors.textPrimary)),
         const SizedBox(height: SpacingTokens.lg),
       ],
     );
@@ -155,10 +159,13 @@ class _SettingsRow extends StatelessWidget {
       child: Row(children: [
         SizedBox(
           width: 200,
-          child:
-              Text(label, style: TypographyTokens.bodyMedium.copyWith(color: colors.textSecondary)),
+          child: Text(label,
+              style: TypographyTokens.bodyMedium
+                  .copyWith(color: colors.textSecondary)),
         ),
-        Text(value, style: TypographyTokens.bodyMedium.copyWith(color: colors.textPrimary)),
+        Text(value,
+            style: TypographyTokens.bodyMedium
+                .copyWith(color: colors.textPrimary)),
       ]),
     );
   }
@@ -189,7 +196,8 @@ class _ToggleRow extends StatelessWidget {
             SizedBox(
               width: 200,
               child: Text(label,
-                  style: TypographyTokens.bodyMedium.copyWith(color: colors.textSecondary)),
+                  style: TypographyTokens.bodyMedium
+                      .copyWith(color: colors.textSecondary)),
             ),
             Switch(value: value, onChanged: onChanged),
           ]),
@@ -198,7 +206,8 @@ class _ToggleRow extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(left: 200),
               child: Text(description!,
-                  style: TypographyTokens.bodySmall.copyWith(color: colors.textTertiary)),
+                  style: TypographyTokens.bodySmall
+                      .copyWith(color: colors.textTertiary)),
             ),
           ],
         ],
@@ -217,12 +226,14 @@ class _GeneralSection extends StatelessWidget {
     final settings = ref.watch(settingsProvider);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const _SectionTitle('General'),
-      _SettingsRow(label: 'Application', value: AppConfig.appName, colors: colors),
+      _SettingsRow(
+          label: 'Application', value: AppConfig.appName, colors: colors),
       _SettingsRow(label: 'Version', value: AppConfig.version, colors: colors),
       _ToggleRow(
         label: 'Auto-start server',
         value: settings.autoStartServer,
-        onChanged: (v) => ref.read(settingsProvider.notifier).setAutoStartServer(v),
+        onChanged: (v) =>
+            ref.read(settingsProvider.notifier).setAutoStartServer(v),
         colors: colors,
         description: 'Start the WebSocket server automatically on launch.',
       ),
@@ -240,7 +251,9 @@ class _AppearanceSection extends StatelessWidget {
     final settings = ref.watch(settingsProvider);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const _SectionTitle('Appearance'),
-      Text('Theme', style: TypographyTokens.bodyMedium.copyWith(color: colors.textSecondary)),
+      Text('Theme',
+          style: TypographyTokens.bodyMedium
+              .copyWith(color: colors.textSecondary)),
       const SizedBox(height: SpacingTokens.sm),
       SegmentedButton<ThemeMode>(
         segments: const [
@@ -262,7 +275,8 @@ class _ConnectionsSection extends ConsumerStatefulWidget {
   final DevLensColorExtension colors;
 
   @override
-  ConsumerState<_ConnectionsSection> createState() => _ConnectionsSectionState();
+  ConsumerState<_ConnectionsSection> createState() =>
+      _ConnectionsSectionState();
 }
 
 class _ConnectionsSectionState extends ConsumerState<_ConnectionsSection> {
@@ -292,7 +306,8 @@ class _ConnectionsSectionState extends ConsumerState<_ConnectionsSection> {
           SizedBox(
             width: 200,
             child: Text('WebSocket Port',
-                style: TypographyTokens.bodyMedium.copyWith(color: colors.textSecondary)),
+                style: TypographyTokens.bodyMedium
+                    .copyWith(color: colors.textSecondary)),
           ),
           SizedBox(
             width: 100,
@@ -311,7 +326,8 @@ class _ConnectionsSectionState extends ConsumerState<_ConnectionsSection> {
                 isDense: true,
                 contentPadding:
                     const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
+                border:
+                    OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
               ),
             ),
           ),
@@ -345,7 +361,8 @@ class _StorageSection extends StatelessWidget {
           SizedBox(
             width: 200,
             child: Text('Max Sessions',
-                style: TypographyTokens.bodyMedium.copyWith(color: colors.textSecondary)),
+                style: TypographyTokens.bodyMedium
+                    .copyWith(color: colors.textSecondary)),
           ),
           _IntStepper(
             value: settings.maxRetainedSessions,
@@ -364,14 +381,16 @@ class _StorageSection extends StatelessWidget {
           SizedBox(
             width: 200,
             child: Text('Storage Limit (MB)',
-                style: TypographyTokens.bodyMedium.copyWith(color: colors.textSecondary)),
+                style: TypographyTokens.bodyMedium
+                    .copyWith(color: colors.textSecondary)),
           ),
           _IntStepper(
             value: settings.maxStorageMb,
             min: 100,
             max: 5000,
             step: 100,
-            onChanged: (v) => ref.read(settingsProvider.notifier).setMaxStorageMb(v),
+            onChanged: (v) =>
+                ref.read(settingsProvider.notifier).setMaxStorageMb(v),
             colors: colors,
           ),
         ]),
@@ -412,7 +431,8 @@ class _IntStepper extends StatelessWidget {
         child: Text(
           value.toString(),
           textAlign: TextAlign.center,
-          style: TypographyTokens.bodyMedium.copyWith(color: colors.textPrimary),
+          style:
+              TypographyTokens.bodyMedium.copyWith(color: colors.textPrimary),
         ),
       ),
       IconButton(
@@ -435,7 +455,9 @@ class _PrivacySection extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const _SectionTitle('Privacy & Security'),
       _SettingsRow(
-          label: 'Release Build Protection', value: 'Enabled by default', colors: colors),
+          label: 'Release Build Protection',
+          value: 'Enabled by default',
+          colors: colors),
       const SizedBox(height: SpacingTokens.sm),
       Text(
         'DevLens SDK is automatically disabled in release builds. '
@@ -472,7 +494,8 @@ class _DeveloperSection extends StatelessWidget {
           SizedBox(
             width: 200,
             child: Text('Slow Query Threshold (ms)',
-                style: TypographyTokens.bodyMedium.copyWith(color: colors.textSecondary)),
+                style: TypographyTokens.bodyMedium
+                    .copyWith(color: colors.textSecondary)),
           ),
           _IntStepper(
             value: settings.slowQueryThresholdMs,
@@ -488,13 +511,15 @@ class _DeveloperSection extends StatelessWidget {
       _ToggleRow(
         label: 'Network Capture Default',
         value: settings.networkCaptureDefault,
-        onChanged: (v) => ref.read(settingsProvider.notifier).setNetworkCaptureDefault(v),
+        onChanged: (v) =>
+            ref.read(settingsProvider.notifier).setNetworkCaptureDefault(v),
         colors: colors,
       ),
       _ToggleRow(
         label: 'Log Capture Default',
         value: settings.logCaptureDefault,
-        onChanged: (v) => ref.read(settingsProvider.notifier).setLogCaptureDefault(v),
+        onChanged: (v) =>
+            ref.read(settingsProvider.notifier).setLogCaptureDefault(v),
         colors: colors,
       ),
       _ToggleRow(
@@ -524,9 +549,11 @@ class _AboutSection extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const _SectionTitle('About DevLens'),
       _SettingsRow(label: 'Version', value: AppConfig.version, colors: colors),
-      _SettingsRow(label: 'Protocol', value: AppConfig.protocolVersion, colors: colors),
+      _SettingsRow(
+          label: 'Protocol', value: AppConfig.protocolVersion, colors: colors),
       _SettingsRow(label: 'License', value: 'Apache 2.0', colors: colors),
-      _SettingsRow(label: 'Source', value: 'github.com/devlens/devlens', colors: colors),
+      _SettingsRow(
+          label: 'Source', value: 'github.com/devlens/devlens', colors: colors),
     ]);
   }
 }

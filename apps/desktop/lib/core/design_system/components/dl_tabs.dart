@@ -80,8 +80,11 @@ class _DlTabState extends State<_DlTab> {
             child: Text(
               widget.label,
               style: TypographyTokens.bodyMedium.copyWith(
-                color: widget.isSelected ? ColorTokens.accentPrimary : widget.colors.textSecondary,
-                fontWeight: widget.isSelected ? FontWeight.w500 : FontWeight.w400,
+                color: widget.isSelected
+                    ? ColorTokens.accentPrimary
+                    : widget.colors.textSecondary,
+                fontWeight:
+                    widget.isSelected ? FontWeight.w500 : FontWeight.w400,
               ),
             ),
           ),

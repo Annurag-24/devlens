@@ -14,7 +14,8 @@ abstract class DatabaseInspectorRepository {
     int limit = 500,
   });
 
-  Future<DatabaseSchemaEvent?> getLatestSchema(String sessionId, String databaseId);
+  Future<DatabaseSchemaEvent?> getLatestSchema(
+      String sessionId, String databaseId);
   Future<void> insertQuery(DatabaseQueryRecord record);
   Future<void> upsertConnection(DatabaseConnectionRecord record);
   Future<void> saveSchema(DatabaseSchemaEvent event, String deviceId);

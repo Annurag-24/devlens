@@ -38,7 +38,9 @@ class _DlSplitPaneState extends State<DlSplitPane> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final total = widget.axis == Axis.horizontal ? constraints.maxWidth : constraints.maxHeight;
+        final total = widget.axis == Axis.horizontal
+            ? constraints.maxWidth
+            : constraints.maxHeight;
 
         const dividerSize = 1.0;
         final firstSize = (total - dividerSize) * _ratio;
@@ -50,7 +52,9 @@ class _DlSplitPaneState extends State<DlSplitPane> {
               : SystemMouseCursors.resizeRow,
           child: GestureDetector(
             onPanUpdate: (details) {
-              final delta = widget.axis == Axis.horizontal ? details.delta.dx : details.delta.dy;
+              final delta = widget.axis == Axis.horizontal
+                  ? details.delta.dx
+                  : details.delta.dy;
               final newRatio = (_ratio + delta / total).clamp(
                 widget.minRatio,
                 widget.maxRatio,

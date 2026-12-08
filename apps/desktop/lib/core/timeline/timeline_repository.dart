@@ -11,7 +11,8 @@ abstract class TimelineRepository {
     int limit = 200,
     int offset = 0,
   });
-  Future<List<TimelineEvent>> getByCorrelation(String correlationId, String sessionId);
+  Future<List<TimelineEvent>> getByCorrelation(
+      String correlationId, String sessionId);
   Future<void> clearSession(String sessionId);
   Stream<List<TimelineEvent>> watchEvents({required String sessionId});
 }

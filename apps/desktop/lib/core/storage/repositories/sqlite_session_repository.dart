@@ -112,7 +112,8 @@ class SqliteSessionRepository implements SessionRepository {
       appName: row['app_name'] as String,
       appVersion: row['app_version'] as String,
       platform: row['a_platform'] as String,
-      lastConnected: DateTime.fromMillisecondsSinceEpoch(row['last_connected'] as int),
+      lastConnected:
+          DateTime.fromMillisecondsSinceEpoch(row['last_connected'] as int),
     );
     return DebugSession(
       sessionId: row['session_id'] as String,

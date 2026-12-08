@@ -88,8 +88,7 @@ void main() {
         timestamp: DateTime.now(),
         payload: {},
       );
-      expect(
-          EventEnvelope.fromJson(withoutCorrelation.toJson()).correlationId,
+      expect(EventEnvelope.fromJson(withoutCorrelation.toJson()).correlationId,
           isNull);
     });
 
@@ -111,7 +110,10 @@ void main() {
 
     test('payload supports nested objects', () {
       final payload = {
-        'headers': {'Authorization': '[REDACTED]', 'Content-Type': 'application/json'},
+        'headers': {
+          'Authorization': '[REDACTED]',
+          'Content-Type': 'application/json'
+        },
         'body': {'key': 'value'},
         'size': 1024,
       };

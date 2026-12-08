@@ -48,8 +48,8 @@ void main() {
     test('upsert updates existing record', () async {
       final r = _record();
       await repo.upsert(r);
-      final updated = r.copyWith(
-          statusCode: 200, status: NetworkRecordStatus.success);
+      final updated =
+          r.copyWith(statusCode: 200, status: NetworkRecordStatus.success);
       await repo.upsert(updated);
       final found = await repo.getById(r.requestId);
       expect(found!.statusCode, 200);

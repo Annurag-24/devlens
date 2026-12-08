@@ -10,7 +10,8 @@ void main() {
     setUp(() => repo = InMemoryLogRepository());
     tearDown(() => repo.dispose());
 
-    DevLensLogRecord makeRecord(String id, DevLensLogLevel level) => DevLensLogRecord(
+    DevLensLogRecord makeRecord(String id, DevLensLogLevel level) =>
+        DevLensLogRecord(
           logId: id,
           sessionId: 'sess-1',
           deviceId: 'dev-1',

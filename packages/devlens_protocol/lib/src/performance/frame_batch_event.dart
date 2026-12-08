@@ -16,7 +16,8 @@ class FrameBatchEvent {
       frames: (json['frames'] as List)
           .map((f) => FrameTimingData.fromJson(f as Map<String, dynamic>))
           .toList(),
-      batchTimestamp: DateTime.fromMillisecondsSinceEpoch(json['batchTimestamp'] as int),
+      batchTimestamp:
+          DateTime.fromMillisecondsSinceEpoch(json['batchTimestamp'] as int),
       targetFrameUs: json['targetFrameUs'] as int,
     );
   }

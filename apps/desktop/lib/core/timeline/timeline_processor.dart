@@ -12,14 +12,16 @@ import 'timeline_event.dart';
 import 'timeline_repository.dart';
 
 class TimelineProcessor {
-  TimelineProcessor({required TimelineRepository repository}) : _repository = repository;
+  TimelineProcessor({required TimelineRepository repository})
+      : _repository = repository;
 
   final TimelineRepository _repository;
   final _uuid = const Uuid();
 
   Future<void> onNetworkRecord(NetworkRecord record) async {
     final isFailure = record.status == NetworkRecordStatus.failure;
-    final severity = isFailure ? TimelineSeverityLevel.error : TimelineSeverityLevel.info;
+    final severity =
+        isFailure ? TimelineSeverityLevel.error : TimelineSeverityLevel.info;
     final title = '${record.method} ${record.host}${record.path}';
     final summary = isFailure
         ? 'Failed: ${record.errorMessage ?? record.failureType?.name ?? 'unknown'}'
@@ -71,7 +73,8 @@ class TimelineProcessor {
   Future<void> onFrameBatch(FrameBatchRecord batch) async {
     final fps = batch.averageFps.toStringAsFixed(1);
     final janky = batch.jankyCount;
-    final severity = janky > 0 ? TimelineSeverityLevel.warning : TimelineSeverityLevel.debug;
+    final severity =
+        janky > 0 ? TimelineSeverityLevel.warning : TimelineSeverityLevel.debug;
 
     final event = TimelineEvent(
       id: _uuid.v4(),
@@ -144,7 +147,8 @@ class TimelineProcessor {
       correlationId: null,
       timestamp: session.startedAt,
       title: 'Session started',
-      summary: '${session.appInfo.appName} ${session.appInfo.appVersion} connected',
+      summary:
+          '${session.appInfo.appName} ${session.appInfo.appVersion} connected',
       severity: TimelineSeverityLevel.info,
       metadataJson: jsonEncode({
         'sessionId': session.sessionId,
@@ -182,7 +186,9 @@ class TimelineProcessor {
             : TimelineSeverityLevel.debug;
 
     final opLabel = record.operation.name.toUpperCase();
-    final tableLabel = record.tableNames.isNotEmpty ? record.tableNames.join(', ') : record.databaseId;
+    final tableLabel = record.tableNames.isNotEmpty
+        ? record.tableNames.join(', ')
+        : record.databaseId;
     final event = TimelineEvent(
       id: _uuid.v4(),
       sessionId: record.sessionId,

@@ -74,7 +74,8 @@ class DatabaseQueryRecord {
     );
   }
 
-  factory DatabaseQueryRecord.fromEventWithDevice(DatabaseQueryEvent event, String deviceId) {
+  factory DatabaseQueryRecord.fromEventWithDevice(
+      DatabaseQueryEvent event, String deviceId) {
     return DatabaseQueryRecord(
       queryId: event.queryId,
       sessionId: event.sessionId,
@@ -109,8 +110,11 @@ class DatabaseQueryRecord {
       operation: DatabaseQueryOperation.fromString(row['operation'] as String),
       normalizedSql: row['normalized_sql'] as String?,
       tableNames: List<String>.from(json.decode(row['table_names'] as String)),
-      startedAt: DateTime.fromMillisecondsSinceEpoch(row['started_at'] as int, isUtc: true),
-      completedAt: DateTime.fromMillisecondsSinceEpoch(row['completed_at'] as int, isUtc: true),
+      startedAt: DateTime.fromMillisecondsSinceEpoch(row['started_at'] as int,
+          isUtc: true),
+      completedAt: DateTime.fromMillisecondsSinceEpoch(
+          row['completed_at'] as int,
+          isUtc: true),
       durationMs: row['duration_ms'] as int,
       status: DatabaseQueryStatus.fromString(row['status'] as String),
       returnedRows: row['returned_rows'] as int?,
@@ -122,7 +126,8 @@ class DatabaseQueryRecord {
       adapterName: row['adapter_name'] as String,
       sdkVersion: row['sdk_version'] as String,
       sequence: row['sequence'] as int,
-      slowQueryLevel: SlowQueryLevel.fromString(row['slow_query_level'] as String),
+      slowQueryLevel:
+          SlowQueryLevel.fromString(row['slow_query_level'] as String),
     );
   }
 

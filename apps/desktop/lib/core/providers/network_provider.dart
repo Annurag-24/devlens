@@ -39,11 +39,14 @@ final selectedNetworkRecordProvider = Provider<NetworkRecord?>((ref) {
 
 final networkSearchQueryProvider = StateProvider<String>((ref) => '');
 
-final networkMethodFilterProvider = StateProvider<Set<String>>((ref) => const {});
+final networkMethodFilterProvider =
+    StateProvider<Set<String>>((ref) => const {});
 
-final networkStatusFilterProvider = StateProvider<Set<NetworkRecordStatus>>((ref) => const {});
+final networkStatusFilterProvider =
+    StateProvider<Set<NetworkRecordStatus>>((ref) => const {});
 
-final filteredNetworkRecordsProvider = Provider<AsyncValue<List<NetworkRecord>>>((ref) {
+final filteredNetworkRecordsProvider =
+    Provider<AsyncValue<List<NetworkRecord>>>((ref) {
   final records = ref.watch(networkRecordsProvider);
   final query = ref.watch(networkSearchQueryProvider).toLowerCase();
   final methods = ref.watch(networkMethodFilterProvider);

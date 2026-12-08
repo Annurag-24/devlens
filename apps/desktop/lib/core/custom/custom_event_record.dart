@@ -25,17 +25,19 @@ class CustomEventRecord {
   final String? sdkVersion;
   final DateTime timestamp;
 
-  factory CustomEventRecord.fromMap(Map<String, dynamic> map) => CustomEventRecord(
-    id: map['id'] as int,
-    sessionId: map['session_id'] as String,
-    eventId: map['event_id'] as String,
-    eventName: map['event_name'] as String,
-    eventType: map['event_type'] as String,
-    category: map['category'] as String?,
-    description: map['description'] as String?,
-    attributesJson: map['attributes_json'] as String,
-    correlationId: map['correlation_id'] as String?,
-    sdkVersion: map['sdk_version'] as String?,
-    timestamp: DateTime.fromMillisecondsSinceEpoch(map['timestamp'] as int, isUtc: true),
-  );
+  factory CustomEventRecord.fromMap(Map<String, dynamic> map) =>
+      CustomEventRecord(
+        id: map['id'] as int,
+        sessionId: map['session_id'] as String,
+        eventId: map['event_id'] as String,
+        eventName: map['event_name'] as String,
+        eventType: map['event_type'] as String,
+        category: map['category'] as String?,
+        description: map['description'] as String?,
+        attributesJson: map['attributes_json'] as String,
+        correlationId: map['correlation_id'] as String?,
+        sdkVersion: map['sdk_version'] as String?,
+        timestamp: DateTime.fromMillisecondsSinceEpoch(map['timestamp'] as int,
+            isUtc: true),
+      );
 }

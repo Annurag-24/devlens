@@ -71,8 +71,10 @@ final performanceRepositoryProvider = Provider<PerformanceRepository>((ref) {
   return repo;
 });
 
-final performanceEventProcessorProvider = Provider<PerformanceEventProcessor>((ref) {
-  return PerformanceEventProcessor(repository: ref.watch(performanceRepositoryProvider));
+final performanceEventProcessorProvider =
+    Provider<PerformanceEventProcessor>((ref) {
+  return PerformanceEventProcessor(
+      repository: ref.watch(performanceRepositoryProvider));
 });
 
 final frameBatchesProvider = StreamProvider<List<FrameBatchRecord>>((ref) {
@@ -106,7 +108,8 @@ final deviceEventProcessorProvider = Provider<DeviceEventProcessor>((ref) {
   return processor;
 });
 
-final databaseInspectorRepositoryProvider = Provider<DatabaseInspectorRepository>((ref) {
+final databaseInspectorRepositoryProvider =
+    Provider<DatabaseInspectorRepository>((ref) {
   final db = ref.watch(appDatabaseProvider);
   final repo = SqliteDatabaseInspectorRepository(db.db);
   ref.onDispose(repo.dispose);
@@ -127,12 +130,17 @@ final databaseQueriesProvider =
 
 final databaseSlowQueriesProvider =
     StreamProvider.family<List<DatabaseQueryRecord>, String>((ref, sessionId) {
-  return ref.watch(databaseInspectorRepositoryProvider).watchSlowQueries(sessionId);
+  return ref
+      .watch(databaseInspectorRepositoryProvider)
+      .watchSlowQueries(sessionId);
 });
 
 final databaseConnectionsProvider =
-    StreamProvider.family<List<DatabaseConnectionRecord>, String>((ref, sessionId) {
-  return ref.watch(databaseInspectorRepositoryProvider).watchConnections(sessionId);
+    StreamProvider.family<List<DatabaseConnectionRecord>, String>(
+        (ref, sessionId) {
+  return ref
+      .watch(databaseInspectorRepositoryProvider)
+      .watchConnections(sessionId);
 });
 
 final sessionExporterProvider = Provider<SessionExporter>((ref) {
@@ -151,14 +159,16 @@ final timelineEventsProvider =
       );
 });
 
-final sessionRetentionServiceProvider = Provider<SessionRetentionService>((ref) {
+final sessionRetentionServiceProvider =
+    Provider<SessionRetentionService>((ref) {
   return SessionRetentionService(
     database: ref.watch(appDatabaseProvider),
     log: Logger('SessionRetentionService'),
   );
 });
 
-final databaseMaintenanceServiceProvider = Provider<DatabaseMaintenanceService>((ref) {
+final databaseMaintenanceServiceProvider =
+    Provider<DatabaseMaintenanceService>((ref) {
   return DatabaseMaintenanceService(
     database: ref.watch(appDatabaseProvider),
     log: Logger('DatabaseMaintenanceService'),

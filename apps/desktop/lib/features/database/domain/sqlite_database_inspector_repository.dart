@@ -13,9 +13,12 @@ class SqliteDatabaseInspectorRepository implements DatabaseInspectorRepository {
 
   final Database _db;
 
-  final _queriesController = StreamController<List<DatabaseQueryRecord>>.broadcast();
-  final _slowQueriesController = StreamController<List<DatabaseQueryRecord>>.broadcast();
-  final _connectionsController = StreamController<List<DatabaseConnectionRecord>>.broadcast();
+  final _queriesController =
+      StreamController<List<DatabaseQueryRecord>>.broadcast();
+  final _slowQueriesController =
+      StreamController<List<DatabaseQueryRecord>>.broadcast();
+  final _connectionsController =
+      StreamController<List<DatabaseConnectionRecord>>.broadcast();
 
   String? _watchedSessionId;
 
@@ -55,7 +58,8 @@ class SqliteDatabaseInspectorRepository implements DatabaseInspectorRepository {
   }
 
   @override
-  Future<DatabaseSchemaEvent?> getLatestSchema(String sessionId, String databaseId) async {
+  Future<DatabaseSchemaEvent?> getLatestSchema(
+      String sessionId, String databaseId) async {
     final rows = await _db.query(
       'db_schemas',
       where: 'session_id = ? AND database_id = ?',
@@ -106,9 +110,12 @@ class SqliteDatabaseInspectorRepository implements DatabaseInspectorRepository {
 
   @override
   Future<void> clearSession(String sessionId) async {
-    await _db.delete('db_queries', where: 'session_id = ?', whereArgs: [sessionId]);
-    await _db.delete('db_connections', where: 'session_id = ?', whereArgs: [sessionId]);
-    await _db.delete('db_schemas', where: 'session_id = ?', whereArgs: [sessionId]);
+    await _db
+        .delete('db_queries', where: 'session_id = ?', whereArgs: [sessionId]);
+    await _db.delete('db_connections',
+        where: 'session_id = ?', whereArgs: [sessionId]);
+    await _db
+        .delete('db_schemas', where: 'session_id = ?', whereArgs: [sessionId]);
   }
 
   Future<void> _emitQueries(String sessionId) async {
@@ -140,18 +147,23 @@ class SqliteDatabaseInspectorRepository implements DatabaseInspectorRepository {
       whereArgs: [sessionId],
       orderBy: 'connected_at DESC',
     );
-    _connectionsController.add(rows.map(DatabaseConnectionRecord.fromRow).toList());
+    _connectionsController
+        .add(rows.map(DatabaseConnectionRecord.fromRow).toList());
   }
 
   DatabaseSchemaEvent _rowToSchemaEvent(Map<String, Object?> row) {
-    final tablesJson = json.decode(row['tables_json'] as String) as List<dynamic>;
-    final tables = tablesJson.map((t) => DatabaseTableSchema.fromJson(t as Map<String, dynamic>)).toList();
+    final tablesJson =
+        json.decode(row['tables_json'] as String) as List<dynamic>;
+    final tables = tablesJson
+        .map((t) => DatabaseTableSchema.fromJson(t as Map<String, dynamic>))
+        .toList();
 
     return DatabaseSchemaEvent(
       eventId: '',
       sessionId: row['session_id'] as String,
       databaseId: row['database_id'] as String,
-      capturedAt: DateTime.fromMillisecondsSinceEpoch(row['captured_at'] as int, isUtc: true),
+      capturedAt: DateTime.fromMillisecondsSinceEpoch(row['captured_at'] as int,
+          isUtc: true),
       schemaVersion: row['schema_version'] as int?,
       tables: tables,
       sdkVersion: row['sdk_version'] as String,

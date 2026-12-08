@@ -26,7 +26,8 @@ class NetworkScreen extends ConsumerWidget {
           width: 240,
           child: DlSearchField(
             hint: 'Search requests…',
-            onChanged: (v) => ref.read(networkSearchQueryProvider.notifier).state = v,
+            onChanged: (v) =>
+                ref.read(networkSearchQueryProvider.notifier).state = v,
           ),
         ),
         const SizedBox(width: SpacingTokens.sm),
@@ -38,7 +39,8 @@ class NetworkScreen extends ConsumerWidget {
           },
           child: Tooltip(
             message: 'Clear all',
-            child: Icon(Icons.delete_sweep_outlined, size: 16, color: colors.textSecondary),
+            child: Icon(Icons.delete_sweep_outlined,
+                size: 16, color: colors.textSecondary),
           ),
         ),
       ],
@@ -77,17 +79,21 @@ class _NetworkSplitPane extends ConsumerWidget {
         ],
         rows: records.map((r) => _buildRow(r)).toList(),
         selectedIndex: selectedId != null
-            ? records.indexWhere((r) => r.requestId == selectedId).let((i) => i == -1 ? null : i)
+            ? records
+                .indexWhere((r) => r.requestId == selectedId)
+                .let((i) => i == -1 ? null : i)
             : null,
         onRowTap: (i) {
           if (i < records.length) {
-            ref.read(selectedNetworkRecordIdProvider.notifier).state = records[i].requestId;
+            ref.read(selectedNetworkRecordIdProvider.notifier).state =
+                records[i].requestId;
           }
         },
         emptyState: const DlEmptyState(
           icon: Icons.network_check_outlined,
           title: 'No requests captured',
-          description: 'Connect a device to begin intercepting network traffic.',
+          description:
+              'Connect a device to begin intercepting network traffic.',
         ),
       ),
       second: selectedRecord != null
@@ -102,7 +108,8 @@ class _NetworkSplitPane extends ConsumerWidget {
       _buildStatusCell(r),
       Text(r.path.isEmpty ? '/' : r.path, overflow: TextOverflow.ellipsis),
       Text(r.durationMs != null ? '${r.durationMs}ms' : '—'),
-      Text(r.responseBodySize != null ? _formatBytes(r.responseBodySize!) : '—'),
+      Text(
+          r.responseBodySize != null ? _formatBytes(r.responseBodySize!) : '—'),
       Text(_formatTime(r.requestTimestamp)),
     ];
   }
@@ -124,7 +131,8 @@ class _NetworkSplitPane extends ConsumerWidget {
     return const SizedBox.shrink();
   }
 
-  static String _formatTime(DateTime dt) => '${dt.hour.toString().padLeft(2, '0')}:'
+  static String _formatTime(DateTime dt) =>
+      '${dt.hour.toString().padLeft(2, '0')}:'
       '${dt.minute.toString().padLeft(2, '0')}:'
       '${dt.second.toString().padLeft(2, '0')}';
 

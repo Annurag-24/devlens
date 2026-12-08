@@ -74,7 +74,8 @@ class SqliteTimelineRepository implements TimelineRepository {
   }
 
   @override
-  Future<List<TimelineEvent>> getByCorrelation(String correlationId, String sessionId) async {
+  Future<List<TimelineEvent>> getByCorrelation(
+      String correlationId, String sessionId) async {
     final rows = await _db.db.query(
       'timeline_events',
       where: 'correlation_id = ? AND session_id = ?',

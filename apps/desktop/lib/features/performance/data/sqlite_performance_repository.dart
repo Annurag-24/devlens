@@ -111,9 +111,12 @@ class SqlitePerformanceRepository implements PerformanceRepository {
       id: row['id'] as int,
       sessionId: row['session_id'] as String,
       deviceId: row['device_id'] as String,
-      batchTimestamp: DateTime.fromMillisecondsSinceEpoch(row['batch_timestamp'] as int),
+      batchTimestamp:
+          DateTime.fromMillisecondsSinceEpoch(row['batch_timestamp'] as int),
       targetFrameUs: row['target_frame_us'] as int,
-      frames: framesJson.map((f) => FrameTimingData.fromJson(f as Map<String, dynamic>)).toList(),
+      frames: framesJson
+          .map((f) => FrameTimingData.fromJson(f as Map<String, dynamic>))
+          .toList(),
     );
   }
 

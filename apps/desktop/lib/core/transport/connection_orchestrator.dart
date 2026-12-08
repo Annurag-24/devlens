@@ -54,11 +54,13 @@ class ConnectionOrchestrator {
   final String _desktopInstanceId;
 
   final _clients = <String, ConnectedClient>{};
-  final _clientsController = StreamController<List<ConnectedClient>>.broadcast();
+  final _clientsController =
+      StreamController<List<ConnectedClient>>.broadcast();
 
   StreamSubscription<ClientEvent>? _eventSubscription;
 
-  List<ConnectedClient> get connectedClients => List.unmodifiable(_clients.values);
+  List<ConnectedClient> get connectedClients =>
+      List.unmodifiable(_clients.values);
   Stream<List<ConnectedClient>> get clientsStream => _clientsController.stream;
 
   void start() {
@@ -97,8 +99,10 @@ class ConnectionOrchestrator {
 
       case ClientEventEnvelopeReceived(:final clientId, :final eventEnvelope):
         final client = _clients[clientId];
-        if (client == null || client.pairingState != ClientPairingState.paired) {
-          _log.warning('EventEnvelope from unpaired client $clientId — ignoring');
+        if (client == null ||
+            client.pairingState != ClientPairingState.paired) {
+          _log.warning(
+              'EventEnvelope from unpaired client $clientId — ignoring');
           return;
         }
         await _routeEventEnvelope(eventEnvelope);
@@ -130,23 +134,28 @@ class ConnectionOrchestrator {
       case MessageType.sessionBye:
         final sessionId = _clients[clientId]?.sessionId;
         if (sessionId != null) {
-          await _sessionManager.terminateSession(sessionId, reason: 'session_bye');
+          await _sessionManager.terminateSession(sessionId,
+              reason: 'session_bye');
         }
       default:
         final client = _clients[clientId];
-        if (client == null || client.pairingState != ClientPairingState.paired) {
-          _log.warning('Received ${envelope.type} before handshake from $clientId — ignoring');
+        if (client == null ||
+            client.pairingState != ClientPairingState.paired) {
+          _log.warning(
+              'Received ${envelope.type} before handshake from $clientId — ignoring');
         }
     }
   }
 
-  Future<void> _handleSessionHello(String clientId, MessageEnvelope envelope) async {
+  Future<void> _handleSessionHello(
+      String clientId, MessageEnvelope envelope) async {
     SessionHello hello;
     try {
       hello = SessionHello.fromJson(envelope.payload);
     } catch (e) {
       _log.warning('Malformed session.hello from $clientId');
-      await _rejectClient(clientId, SessionErrorCodes.internalError, 'Malformed hello');
+      await _rejectClient(
+          clientId, SessionErrorCodes.internalError, 'Malformed hello');
       return;
     }
 
@@ -168,10 +177,12 @@ class ConnectionOrchestrator {
 
     DebugSession session;
     try {
-      session = await _sessionManager.createSession(hello: hello, clientId: clientId);
+      session =
+          await _sessionManager.createSession(hello: hello, clientId: clientId);
     } catch (e) {
       _log.severe('Failed to create session for $clientId: $e');
-      await _rejectClient(clientId, SessionErrorCodes.internalError, 'Session creation failed');
+      await _rejectClient(
+          clientId, SessionErrorCodes.internalError, 'Session creation failed');
       return;
     }
 
@@ -206,7 +217,8 @@ class ConnectionOrchestrator {
     );
   }
 
-  Future<void> _rejectClient(String clientId, String errorCode, String message) async {
+  Future<void> _rejectClient(
+      String clientId, String errorCode, String message) async {
     _log.warning('Rejecting client $clientId: $errorCode');
     final ack = SessionAck(
       result: SessionAckResult.rejected,

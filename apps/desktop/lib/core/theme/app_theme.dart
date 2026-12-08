@@ -104,7 +104,8 @@ class DevLensColorExtension extends ThemeExtension<DevLensColorExtension> {
       textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
       textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
       textTertiary: Color.lerp(textTertiary, other.textTertiary, t)!,
-      sidebarItemActive: Color.lerp(sidebarItemActive, other.sidebarItemActive, t)!,
+      sidebarItemActive:
+          Color.lerp(sidebarItemActive, other.sidebarItemActive, t)!,
       surface100: Color.lerp(surface100, other.surface100, t)!,
     );
   }

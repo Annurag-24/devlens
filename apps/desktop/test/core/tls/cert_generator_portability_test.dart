@@ -25,7 +25,8 @@ void main() {
   });
 
   group('CertGenerator.findOpenSsl', () {
-    test('returns non-null on current platform (macOS/Linux has openssl)', () async {
+    test('returns non-null on current platform (macOS/Linux has openssl)',
+        () async {
       // This test only asserts the return type contract.
       // On macOS CI, openssl is present. On Windows CI, Git for Windows provides it.
       // We cannot guarantee openssl is present in every test environment,
@@ -47,12 +48,26 @@ void main() {
   });
 
   group('CertGenerator — platform detection logic', () {
-    test('Platform.isWindows is false on current macOS host', () {
-      expect(Platform.isWindows, isFalse);
+    test('exactly one of isWindows/isMacOS/isLinux is true', () {
+      final platforms = [
+        Platform.isWindows,
+        Platform.isMacOS,
+        Platform.isLinux
+      ];
+      expect(platforms.where((v) => v).length, 1);
     });
 
-    test('Platform.isMacOS is true on current macOS host', () {
-      expect(Platform.isMacOS, isTrue);
+    test('current platform flag matches dart.io Platform', () {
+      if (Platform.isWindows) {
+        expect(Platform.isWindows, isTrue);
+        expect(Platform.isMacOS, isFalse);
+      } else if (Platform.isMacOS) {
+        expect(Platform.isMacOS, isTrue);
+        expect(Platform.isWindows, isFalse);
+      } else {
+        expect(Platform.isLinux, isTrue);
+        expect(Platform.isWindows, isFalse);
+      }
     });
   });
 }

@@ -78,7 +78,8 @@ class _PanelHeader extends StatelessWidget {
     final colors = Theme.of(context).extension<DevLensColorExtension>()!;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(SpacingTokens.md, SpacingTokens.sm, SpacingTokens.md, 0),
+      padding: const EdgeInsets.fromLTRB(
+          SpacingTokens.md, SpacingTokens.sm, SpacingTokens.md, 0),
       child: Row(
         children: [
           DlMethodBadge(method: record.method),
@@ -86,7 +87,8 @@ class _PanelHeader extends StatelessWidget {
           Expanded(
             child: Text(
               record.path.isEmpty ? '/' : record.path,
-              style: TypographyTokens.bodySmall.copyWith(color: colors.textPrimary),
+              style: TypographyTokens.bodySmall
+                  .copyWith(color: colors.textPrimary),
               overflow: TextOverflow.ellipsis,
             ),
           ),

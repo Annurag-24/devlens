@@ -49,7 +49,8 @@ class SidebarItem extends StatelessWidget {
             Icon(
               icon,
               size: 15,
-              color: isActive ? ColorTokens.accentPrimary : colors.textSecondary,
+              color:
+                  isActive ? ColorTokens.accentPrimary : colors.textSecondary,
             ),
             const SizedBox(width: SpacingTokens.sm),
             Text(

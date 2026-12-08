@@ -119,11 +119,14 @@ class DeviceInfoEvent {
       if (manufacturer != null) 'manufacturer': manufacturer,
       if (model != null) 'model': model,
       if (deviceName != null) 'deviceName': deviceName,
-      if (physicalScreenWidth != null) 'physicalScreenWidth': physicalScreenWidth,
-      if (physicalScreenHeight != null) 'physicalScreenHeight': physicalScreenHeight,
+      if (physicalScreenWidth != null)
+        'physicalScreenWidth': physicalScreenWidth,
+      if (physicalScreenHeight != null)
+        'physicalScreenHeight': physicalScreenHeight,
       if (devicePixelRatio != null) 'devicePixelRatio': devicePixelRatio,
       if (logicalScreenWidth != null) 'logicalScreenWidth': logicalScreenWidth,
-      if (logicalScreenHeight != null) 'logicalScreenHeight': logicalScreenHeight,
+      if (logicalScreenHeight != null)
+        'logicalScreenHeight': logicalScreenHeight,
       if (screenOrientation != null) 'screenOrientation': screenOrientation,
       if (locale != null) 'locale': locale,
       if (languageCode != null) 'languageCode': languageCode,

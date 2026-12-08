@@ -14,9 +14,11 @@ import '../../../core/theme/tokens/spacing_tokens.dart';
 import '../../../core/theme/tokens/typography_tokens.dart';
 
 final _logSearchProvider = StateProvider<String>((ref) => '');
-final _logLevelFilterProvider = StateProvider<Set<DevLensLogLevel>>((ref) => const {});
+final _logLevelFilterProvider =
+    StateProvider<Set<DevLensLogLevel>>((ref) => const {});
 
-final _filteredLogsProvider = Provider<AsyncValue<List<DevLensLogRecord>>>((ref) {
+final _filteredLogsProvider =
+    Provider<AsyncValue<List<DevLensLogRecord>>>((ref) {
   final logs = ref.watch(logRecordsProvider);
   final query = ref.watch(_logSearchProvider).toLowerCase();
   final levels = ref.watch(_logLevelFilterProvider);
@@ -77,7 +79,8 @@ class _LogList extends ConsumerWidget {
                 return const DlEmptyState(
                   icon: Icons.list_alt,
                   title: 'No logs captured',
-                  description: 'Logs will appear here once your app is connected',
+                  description:
+                      'Logs will appear here once your app is connected',
                 );
               }
               return ListView.builder(
@@ -87,7 +90,9 @@ class _LogList extends ConsumerWidget {
                   return _LogRow(
                     record: record,
                     selected: record.logId == selectedId,
-                    onTap: () => ref.read(selectedLogIdProvider.notifier).state = record.logId,
+                    onTap: () => ref
+                        .read(selectedLogIdProvider.notifier)
+                        .state = record.logId,
                   );
                 },
               );
@@ -136,7 +141,8 @@ class _Toolbar extends ConsumerWidget {
                       } else {
                         current.add(level);
                       }
-                      ref.read(_logLevelFilterProvider.notifier).state = current;
+                      ref.read(_logLevelFilterProvider.notifier).state =
+                          current;
                     },
                     child: Opacity(
                       opacity: active || levels.isEmpty ? 1.0 : 0.4,
@@ -150,7 +156,8 @@ class _Toolbar extends ConsumerWidget {
                 onPressed: () => ref.read(logRepositoryProvider).clear(),
                 child: Text(
                   'Clear',
-                  style: TypographyTokens.labelSmall.copyWith(color: ColorTokens.accentDanger),
+                  style: TypographyTokens.labelSmall
+                      .copyWith(color: ColorTokens.accentDanger),
                 ),
               ),
             ],
@@ -213,7 +220,9 @@ class _LogRow extends ConsumerWidget {
           vertical: SpacingTokens.sm,
         ),
         decoration: BoxDecoration(
-          color: selected ? ColorTokens.accentPrimary.withValues(alpha: 0.08) : null,
+          color: selected
+              ? ColorTokens.accentPrimary.withValues(alpha: 0.08)
+              : null,
           border: Border(
             bottom: BorderSide(color: colors.border, width: 0.5),
             left: selected
@@ -361,7 +370,8 @@ class _LogDetail extends StatelessWidget {
                               Expanded(
                                 child: SelectableText(
                                   '${e.value}',
-                                  style: TypographyTokens.bodyMediumMono.copyWith(
+                                  style:
+                                      TypographyTokens.bodyMediumMono.copyWith(
                                     fontSize: 12,
                                     color: colors.textPrimary,
                                   ),

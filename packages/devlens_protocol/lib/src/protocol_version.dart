@@ -25,7 +25,8 @@ class ProtocolVersion {
   final int minor;
   final int patch;
 
-  static const ProtocolVersion current = ProtocolVersion(major: 1, minor: 0, patch: 0);
+  static const ProtocolVersion current =
+      ProtocolVersion(major: 1, minor: 0, patch: 0);
   static const String currentString = '1.0.0';
 
   bool isCompatibleWith(ProtocolVersion other) => major == other.major;

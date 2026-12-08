@@ -23,7 +23,8 @@ class StartupView extends StatelessWidget {
         ),
         child: Center(
           child: Text('No startup timing data',
-              style: TypographyTokens.bodySmall.copyWith(color: colors.textTertiary)),
+              style: TypographyTokens.bodySmall
+                  .copyWith(color: colors.textTertiary)),
         ),
       );
     }
@@ -42,7 +43,8 @@ class _StartupRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevLensColorExtension>()!;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.md, vertical: SpacingTokens.sm),
+      padding: const EdgeInsets.symmetric(
+          horizontal: SpacingTokens.md, vertical: SpacingTokens.sm),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: colors.border)),
       ),
@@ -50,12 +52,14 @@ class _StartupRow extends StatelessWidget {
         children: [
           Expanded(
             child: Text(record.label,
-                style: TypographyTokens.bodySmall.copyWith(color: colors.textPrimary)),
+                style: TypographyTokens.bodySmall
+                    .copyWith(color: colors.textPrimary)),
           ),
           Text('${record.durationMs} ms',
               style: TypographyTokens.labelSmall.copyWith(
-                  color:
-                      record.durationMs < 1000 ? const Color(0xFF22C55E) : const Color(0xFFF59E0B),
+                  color: record.durationMs < 1000
+                      ? const Color(0xFF22C55E)
+                      : const Color(0xFFF59E0B),
                   fontFamily: 'JetBrains Mono')),
         ],
       ),

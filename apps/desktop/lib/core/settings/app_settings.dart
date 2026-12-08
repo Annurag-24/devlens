@@ -48,10 +48,13 @@ class AppSettings {
       sidebarExpanded: sidebarExpanded ?? this.sidebarExpanded,
       defaultPort: defaultPort ?? this.defaultPort,
       autoStartServer: autoStartServer ?? this.autoStartServer,
-      networkCaptureDefault: networkCaptureDefault ?? this.networkCaptureDefault,
+      networkCaptureDefault:
+          networkCaptureDefault ?? this.networkCaptureDefault,
       logCaptureDefault: logCaptureDefault ?? this.logCaptureDefault,
-      performanceCaptureDefault: performanceCaptureDefault ?? this.performanceCaptureDefault,
-      databaseCaptureDefault: databaseCaptureDefault ?? this.databaseCaptureDefault,
+      performanceCaptureDefault:
+          performanceCaptureDefault ?? this.performanceCaptureDefault,
+      databaseCaptureDefault:
+          databaseCaptureDefault ?? this.databaseCaptureDefault,
       maxRetainedSessions: maxRetainedSessions ?? this.maxRetainedSessions,
       maxStorageMb: maxStorageMb ?? this.maxStorageMb,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,

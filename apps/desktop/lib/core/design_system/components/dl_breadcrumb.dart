@@ -28,7 +28,8 @@ class DlBreadcrumb extends StatelessWidget {
         items.add(
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.xs),
-            child: Icon(Icons.chevron_right, size: 12, color: colors.textTertiary),
+            child:
+                Icon(Icons.chevron_right, size: 12, color: colors.textTertiary),
           ),
         );
       }

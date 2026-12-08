@@ -103,7 +103,8 @@ class NetworkRecord {
       statusCode: statusCode ?? this.statusCode,
       responseHeaders: responseHeaders ?? this.responseHeaders,
       responseBody: responseBody ?? this.responseBody,
-      responseBodyTruncated: responseBodyTruncated ?? this.responseBodyTruncated,
+      responseBodyTruncated:
+          responseBodyTruncated ?? this.responseBodyTruncated,
       responseBodySize: responseBodySize ?? this.responseBodySize,
       responseTimestamp: responseTimestamp ?? this.responseTimestamp,
       durationMs: durationMs ?? this.durationMs,

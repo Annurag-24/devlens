@@ -39,7 +39,9 @@ class _SessionsScreenState extends ConsumerState<SessionsScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                     SpacingTokens.md, SpacingTokens.sm, SpacingTokens.md, 0),
-                child: Row(children: const [DlBadge(label: 'DEMO', variant: DlBadgeVariant.demo)]),
+                child: Row(children: const [
+                  DlBadge(label: 'DEMO', variant: DlBadgeVariant.demo)
+                ]),
               ),
             Expanded(
               child: DlDataTable(
@@ -54,11 +56,13 @@ class _SessionsScreenState extends ConsumerState<SessionsScreen> {
                 ],
                 rows: sessions.map((s) => _sessionRow(s, colors)).toList(),
                 selectedIndex: _selectedIndex,
-                onRowTap: (i) => setState(() => _selectedIndex = i == _selectedIndex ? null : i),
+                onRowTap: (i) => setState(
+                    () => _selectedIndex = i == _selectedIndex ? null : i),
                 emptyState: const DlEmptyState(
                   icon: Icons.folder_open_outlined,
                   title: 'No sessions',
-                  description: 'Sessions are recorded when a device is connected.',
+                  description:
+                      'Sessions are recorded when a device is connected.',
                 ),
               ),
             ),
@@ -75,17 +79,22 @@ class _SessionsScreenState extends ConsumerState<SessionsScreen> {
     );
   }
 
-  List<Widget> _sessionRow(Map<String, dynamic> s, DevLensColorExtension colors) {
-    final statusVariant = s['status'] == 'active' ? DlBadgeVariant.success : DlBadgeVariant.neutral;
+  List<Widget> _sessionRow(
+      Map<String, dynamic> s, DevLensColorExtension colors) {
+    final statusVariant = s['status'] == 'active'
+        ? DlBadgeVariant.success
+        : DlBadgeVariant.neutral;
     return [
       Text(s['app'] as String),
       Text((s['platform'] as String).toUpperCase(),
-          style: TypographyTokens.labelSmall.copyWith(color: colors.textSecondary)),
+          style: TypographyTokens.labelSmall
+              .copyWith(color: colors.textSecondary)),
       Text(s['device'] as String),
       Text(s['start'] as String),
       Text(s['duration'] as String),
       Text(s['events'].toString()),
-      DlBadge(label: (s['status'] as String).toUpperCase(), variant: statusVariant),
+      DlBadge(
+          label: (s['status'] as String).toUpperCase(), variant: statusVariant),
     ];
   }
 }
@@ -103,16 +112,37 @@ class _SessionDetail extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Session Details',
-              style: TypographyTokens.titleSmall.copyWith(color: colors.textPrimary)),
+              style: TypographyTokens.titleSmall
+                  .copyWith(color: colors.textPrimary)),
           const SizedBox(height: SpacingTokens.lg),
-          _DetailRow(label: 'Application', value: session['app'] as String, colors: colors),
-          _DetailRow(label: 'Platform', value: session['platform'] as String, colors: colors),
-          _DetailRow(label: 'Device', value: session['device'] as String, colors: colors),
-          _DetailRow(label: 'Start', value: session['start'] as String, colors: colors),
-          _DetailRow(label: 'Duration', value: session['duration'] as String, colors: colors),
-          _DetailRow(label: 'Events', value: session['events'].toString(), colors: colors),
           _DetailRow(
-              label: 'Status', value: (session['status'] as String).toUpperCase(), colors: colors),
+              label: 'Application',
+              value: session['app'] as String,
+              colors: colors),
+          _DetailRow(
+              label: 'Platform',
+              value: session['platform'] as String,
+              colors: colors),
+          _DetailRow(
+              label: 'Device',
+              value: session['device'] as String,
+              colors: colors),
+          _DetailRow(
+              label: 'Start',
+              value: session['start'] as String,
+              colors: colors),
+          _DetailRow(
+              label: 'Duration',
+              value: session['duration'] as String,
+              colors: colors),
+          _DetailRow(
+              label: 'Events',
+              value: session['events'].toString(),
+              colors: colors),
+          _DetailRow(
+              label: 'Status',
+              value: (session['status'] as String).toUpperCase(),
+              colors: colors),
         ],
       ),
     );
@@ -120,7 +150,8 @@ class _SessionDetail extends StatelessWidget {
 }
 
 class _DetailRow extends StatelessWidget {
-  const _DetailRow({required this.label, required this.value, required this.colors});
+  const _DetailRow(
+      {required this.label, required this.value, required this.colors});
   final String label;
   final String value;
   final DevLensColorExtension colors;
@@ -134,12 +165,14 @@ class _DetailRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 90,
-            child:
-                Text(label, style: TypographyTokens.bodySmall.copyWith(color: colors.textTertiary)),
+            child: Text(label,
+                style: TypographyTokens.bodySmall
+                    .copyWith(color: colors.textTertiary)),
           ),
           Expanded(
-            child:
-                Text(value, style: TypographyTokens.bodyMedium.copyWith(color: colors.textPrimary)),
+            child: Text(value,
+                style: TypographyTokens.bodyMedium
+                    .copyWith(color: colors.textPrimary)),
           ),
         ],
       ),

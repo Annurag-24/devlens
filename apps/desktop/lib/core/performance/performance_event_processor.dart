@@ -5,7 +5,8 @@ import '../../features/performance/data/performance_repository.dart';
 import '../../features/performance/domain/performance_record.dart';
 
 class PerformanceEventProcessor {
-  PerformanceEventProcessor({required PerformanceRepository repository}) : _repository = repository;
+  PerformanceEventProcessor({required PerformanceRepository repository})
+      : _repository = repository;
 
   final PerformanceRepository _repository;
   final _log = Logger('PerformanceEventProcessor');

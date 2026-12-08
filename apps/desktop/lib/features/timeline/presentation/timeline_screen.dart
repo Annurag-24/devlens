@@ -14,14 +14,18 @@ import '../../../core/theme/tokens/typography_tokens.dart';
 import '../../../core/timeline/timeline_event.dart';
 
 final _timelineSessionProvider = StateProvider<String?>((ref) => null);
-final _selectedTimelineEventProvider = StateProvider<TimelineEvent?>((ref) => null);
-final _timelineModuleFilterProvider = StateProvider<Set<String>>((ref) => const {});
+final _selectedTimelineEventProvider =
+    StateProvider<TimelineEvent?>((ref) => null);
+final _timelineModuleFilterProvider =
+    StateProvider<Set<String>>((ref) => const {});
 final _timelineSearchProvider = StateProvider<String>((ref) => '');
 
 final _liveTimelineProvider = StreamProvider<List<TimelineEvent>>((ref) {
   final sessionId = ref.watch(_timelineSessionProvider);
   if (sessionId == null) return const Stream.empty();
-  return ref.watch(timelineRepositoryProvider).watchEvents(sessionId: sessionId);
+  return ref
+      .watch(timelineRepositoryProvider)
+      .watchEvents(sessionId: sessionId);
 });
 
 class TimelineScreen extends ConsumerWidget {
@@ -36,7 +40,8 @@ class TimelineScreen extends ConsumerWidget {
       final currentSessionId = ref.read(_timelineSessionProvider);
       if (currentSessionId == null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          ref.read(_timelineSessionProvider.notifier).state = sessions.first.sessionId;
+          ref.read(_timelineSessionProvider.notifier).state =
+              sessions.first.sessionId;
         });
       }
     }
@@ -62,7 +67,8 @@ class TimelineScreen extends ConsumerWidget {
         }
         ref.read(_timelineModuleFilterProvider.notifier).state = updated;
       },
-      onSearchChanged: (q) => ref.read(_timelineSearchProvider.notifier).state = q,
+      onSearchChanged: (q) =>
+          ref.read(_timelineSearchProvider.notifier).state = q,
       onClearFilters: () {
         ref.read(_timelineModuleFilterProvider.notifier).state = {};
         ref.read(_timelineSearchProvider.notifier).state = '';
@@ -89,7 +95,9 @@ class TimelineScreen extends ConsumerWidget {
                   first: _TimelineEventList(
                     events: filtered,
                     selectedEvent: selectedEvent,
-                    onSelect: (e) => ref.read(_selectedTimelineEventProvider.notifier).state = e,
+                    onSelect: (e) => ref
+                        .read(_selectedTimelineEventProvider.notifier)
+                        .state = e,
                   ),
                   second: _TimelineDetailPanel(event: selectedEvent),
                   initialRatio: 0.6,
@@ -106,7 +114,9 @@ class TimelineScreen extends ConsumerWidget {
     if (search.isNotEmpty) {
       final q = search.toLowerCase();
       result = result
-          .where((e) => e.title.toLowerCase().contains(q) || e.summary.toLowerCase().contains(q))
+          .where((e) =>
+              e.title.toLowerCase().contains(q) ||
+              e.summary.toLowerCase().contains(q))
           .toList();
     }
     return result;
@@ -133,7 +143,13 @@ class _TimelineToolbar extends StatefulWidget {
 }
 
 class _TimelineToolbarState extends State<_TimelineToolbar> {
-  static const _modules = ['network', 'logs', 'performance', 'device', 'session'];
+  static const _modules = [
+    'network',
+    'logs',
+    'performance',
+    'device',
+    'session'
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -148,17 +164,21 @@ class _TimelineToolbarState extends State<_TimelineToolbar> {
               margin: const EdgeInsets.only(right: SpacingTokens.xs),
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color:
-                    active ? ColorTokens.accentPrimary.withValues(alpha: 0.12) : Colors.transparent,
+                color: active
+                    ? ColorTokens.accentPrimary.withValues(alpha: 0.12)
+                    : Colors.transparent,
                 border: Border.all(
-                  color: active ? ColorTokens.accentPrimary.withValues(alpha: 0.4) : colors.border,
+                  color: active
+                      ? ColorTokens.accentPrimary.withValues(alpha: 0.4)
+                      : colors.border,
                 ),
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Text(
                 m.toUpperCase(),
                 style: TypographyTokens.labelSmall.copyWith(
-                  color: active ? ColorTokens.accentPrimary : colors.textTertiary,
+                  color:
+                      active ? ColorTokens.accentPrimary : colors.textTertiary,
                 ),
               ),
             ),
@@ -174,7 +194,8 @@ class _TimelineToolbarState extends State<_TimelineToolbar> {
         ),
         const SizedBox(width: SpacingTokens.sm),
         Text('${widget.eventCount} events',
-            style: TypographyTokens.labelSmall.copyWith(color: colors.textSecondary)),
+            style: TypographyTokens.labelSmall
+                .copyWith(color: colors.textSecondary)),
       ],
     );
   }
@@ -227,12 +248,14 @@ class _TimelineEventItem extends StatelessWidget {
       onTap: onTap,
       child: Container(
         height: 32,
-        color: selected ? ColorTokens.accentPrimary.withValues(alpha: 0.08) : null,
+        color:
+            selected ? ColorTokens.accentPrimary.withValues(alpha: 0.08) : null,
         child: Row(
           children: [
             Container(width: 3, color: severityColor),
             const SizedBox(width: SpacingTokens.sm),
-            Icon(_moduleIcon(event.sourceModule), size: 12, color: colors.textSecondary),
+            Icon(_moduleIcon(event.sourceModule),
+                size: 12, color: colors.textSecondary),
             const SizedBox(width: SpacingTokens.xs),
             SizedBox(
               width: 80,
@@ -245,7 +268,8 @@ class _TimelineEventItem extends StatelessWidget {
             Expanded(
               child: Text(
                 event.title,
-                style: TypographyTokens.bodyMedium.copyWith(color: colors.textPrimary),
+                style: TypographyTokens.bodyMedium
+                    .copyWith(color: colors.textPrimary),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -260,7 +284,9 @@ class _TimelineEventItem extends StatelessWidget {
                 child: Text(
                   '…${event.correlationId!.substring(event.correlationId!.length.clamp(6, event.correlationId!.length) - 6)}',
                   style: const TextStyle(
-                      fontSize: 9, fontFamily: 'monospace', color: Color(0xFF8B5CF6)),
+                      fontSize: 9,
+                      fontFamily: 'monospace',
+                      color: Color(0xFF8B5CF6)),
                 ),
               ),
             ],
@@ -326,21 +352,25 @@ class _TimelineDetailPanel extends StatelessWidget {
       padding: const EdgeInsets.all(SpacingTokens.lg),
       children: [
         Text(e.title,
-            style: TypographyTokens.bodyMedium
-                .copyWith(color: colors.textPrimary, fontWeight: FontWeight.w600)),
+            style: TypographyTokens.bodyMedium.copyWith(
+                color: colors.textPrimary, fontWeight: FontWeight.w600)),
         const SizedBox(height: SpacingTokens.xs),
-        Text(e.summary, style: TypographyTokens.bodyMedium.copyWith(color: colors.textSecondary)),
+        Text(e.summary,
+            style: TypographyTokens.bodyMedium
+                .copyWith(color: colors.textSecondary)),
         const SizedBox(height: SpacingTokens.lg),
         _detailRow(context, 'Type', e.eventType),
         _detailRow(context, 'Module', e.sourceModule),
-        _detailRow(context, 'Timestamp', e.timestamp.toLocal().toString().substring(0, 23)),
+        _detailRow(context, 'Timestamp',
+            e.timestamp.toLocal().toString().substring(0, 23)),
         _detailRow(context, 'Severity', e.severity.name),
-        if (e.correlationId != null) _detailRow(context, 'Correlation', e.correlationId!),
+        if (e.correlationId != null)
+          _detailRow(context, 'Correlation', e.correlationId!),
         _detailRow(context, 'Session', e.sessionId),
         const SizedBox(height: SpacingTokens.lg),
         Text('Metadata',
-            style: TypographyTokens.labelSmall
-                .copyWith(color: ColorTokens.accentPrimary, fontWeight: FontWeight.w600)),
+            style: TypographyTokens.labelSmall.copyWith(
+                color: ColorTokens.accentPrimary, fontWeight: FontWeight.w600)),
         const SizedBox(height: SpacingTokens.xs),
         Container(
           padding: const EdgeInsets.all(SpacingTokens.sm),
@@ -350,8 +380,8 @@ class _TimelineDetailPanel extends StatelessWidget {
           ),
           child: Text(
             e.metadataJson,
-            style:
-                TypographyTokens.bodyMediumMono.copyWith(color: colors.textSecondary, fontSize: 11),
+            style: TypographyTokens.bodyMediumMono
+                .copyWith(color: colors.textSecondary, fontSize: 11),
           ),
         ),
       ],
@@ -367,12 +397,14 @@ class _TimelineDetailPanel extends StatelessWidget {
           SizedBox(
             width: 90,
             child: Text(label,
-                style: TypographyTokens.bodyMedium.copyWith(color: colors.textSecondary)),
+                style: TypographyTokens.bodyMedium
+                    .copyWith(color: colors.textSecondary)),
           ),
           Expanded(
             child: Text(
               value,
-              style: TypographyTokens.bodyMedium.copyWith(color: colors.textPrimary),
+              style: TypographyTokens.bodyMedium
+                  .copyWith(color: colors.textPrimary),
               overflow: TextOverflow.ellipsis,
             ),
           ),

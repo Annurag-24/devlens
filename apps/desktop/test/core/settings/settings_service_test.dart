@@ -24,14 +24,14 @@ void main() {
 
     test('save then load round-trips all fields', () async {
       final original = svc.load().copyWith(
-        themeMode: ThemeMode.dark,
-        defaultPort: 9000,
-        onboardingCompleted: true,
-        maxRetainedSessions: 100,
-        slowQueryThresholdMs: 500,
-        autoStartServer: true,
-        networkCaptureDefault: false,
-      );
+            themeMode: ThemeMode.dark,
+            defaultPort: 9000,
+            onboardingCompleted: true,
+            maxRetainedSessions: 100,
+            slowQueryThresholdMs: 500,
+            autoStartServer: true,
+            networkCaptureDefault: false,
+          );
 
       await svc.save(original);
       final loaded = svc.load();

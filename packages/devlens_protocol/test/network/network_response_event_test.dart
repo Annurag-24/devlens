@@ -25,7 +25,8 @@ void main() {
       expect(restored.requestId, equals(event.requestId));
       expect(restored.statusCode, equals(200));
       expect(restored.durationMs, equals(234));
-      expect(restored.responseHeaders['content-type'], equals('application/json'));
+      expect(
+          restored.responseHeaders['content-type'], equals('application/json'));
     });
 
     test('handles all 2xx/4xx/5xx status codes', () {

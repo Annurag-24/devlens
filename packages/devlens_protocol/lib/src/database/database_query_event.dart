@@ -95,13 +95,16 @@ class DatabaseQueryEvent {
       sessionId: json['sessionId'] as String,
       databaseId: json['databaseId'] as String,
       queryId: json['queryId'] as String,
-      operation: DatabaseQueryOperation.fromString(json['operation'] as String? ?? 'other'),
+      operation: DatabaseQueryOperation.fromString(
+          json['operation'] as String? ?? 'other'),
       normalizedSql: json['normalizedSql'] as String?,
-      tableNames: (json['tableNames'] as List<dynamic>?)?.cast<String>() ?? const [],
+      tableNames:
+          (json['tableNames'] as List<dynamic>?)?.cast<String>() ?? const [],
       startedAt: DateTime.parse(json['startedAt'] as String),
       completedAt: DateTime.parse(json['completedAt'] as String),
       durationMs: json['durationMs'] as int,
-      status: DatabaseQueryStatus.fromString(json['status'] as String? ?? 'error'),
+      status:
+          DatabaseQueryStatus.fromString(json['status'] as String? ?? 'error'),
       affectedRows: json['affectedRows'] as int?,
       returnedRows: json['returnedRows'] as int?,
       errorType: json['errorType'] as String?,
@@ -111,7 +114,8 @@ class DatabaseQueryEvent {
       adapterName: json['adapterName'] as String? ?? '',
       sdkVersion: json['sdkVersion'] as String? ?? '',
       sequence: json['sequence'] as int? ?? 0,
-      slowQueryLevel: SlowQueryLevel.fromString(json['slowQueryLevel'] as String? ?? 'normal'),
+      slowQueryLevel: SlowQueryLevel.fromString(
+          json['slowQueryLevel'] as String? ?? 'normal'),
     );
   }
 

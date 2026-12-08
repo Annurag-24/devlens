@@ -27,11 +27,21 @@ class CertGenerator {
     final sanValue = allIps.map((ip) => 'IP:$ip').join(',');
 
     final result = await Process.run(opensslPath, [
-      'req', '-x509', '-newkey', 'rsa:4096',
-      '-keyout', keyPath, '-out', certPath,
-      '-days', '365', '-nodes',
-      '-subj', '/CN=DevLens Desktop/O=DevLens',
-      '-addext', 'subjectAltName=$sanValue',
+      'req',
+      '-x509',
+      '-newkey',
+      'rsa:4096',
+      '-keyout',
+      keyPath,
+      '-out',
+      certPath,
+      '-days',
+      '365',
+      '-nodes',
+      '-subj',
+      '/CN=DevLens Desktop/O=DevLens',
+      '-addext',
+      'subjectAltName=$sanValue',
     ]);
 
     if (result.exitCode != 0) {

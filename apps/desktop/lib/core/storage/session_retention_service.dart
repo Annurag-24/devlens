@@ -30,8 +30,10 @@ class SessionRetentionService {
   Future<StorageStats> getStats() async {
     final total = await _countTable('sessions');
 
-    final oldestResult = await _db.rawQuery('SELECT MIN(started_at) as t FROM sessions');
-    final oldestMs = oldestResult.isNotEmpty ? oldestResult.first['t'] as int? : null;
+    final oldestResult =
+        await _db.rawQuery('SELECT MIN(started_at) as t FROM sessions');
+    final oldestMs =
+        oldestResult.isNotEmpty ? oldestResult.first['t'] as int? : null;
     final oldest =
         oldestMs != null ? DateTime.fromMillisecondsSinceEpoch(oldestMs) : null;
 
@@ -60,7 +62,8 @@ class SessionRetentionService {
     if (ids.isEmpty) return 0;
 
     await _deleteSessionsCascade(ids);
-    _log.info('Pruned $excess old sessions to enforce retention limit of $maxSessions');
+    _log.info(
+        'Pruned $excess old sessions to enforce retention limit of $maxSessions');
     return excess;
   }
 
@@ -81,25 +84,34 @@ class SessionRetentionService {
 
     await _db.transaction((txn) async {
       await txn.rawDelete(
-          'DELETE FROM network_records WHERE session_id IN ($placeholders)', sessionIds);
+          'DELETE FROM network_records WHERE session_id IN ($placeholders)',
+          sessionIds);
       await txn.rawDelete(
           'DELETE FROM logs WHERE session_id IN ($placeholders)', sessionIds);
       await txn.rawDelete(
-          'DELETE FROM frame_metrics WHERE session_id IN ($placeholders)', sessionIds);
+          'DELETE FROM frame_metrics WHERE session_id IN ($placeholders)',
+          sessionIds);
       await txn.rawDelete(
-          'DELETE FROM memory_metrics WHERE session_id IN ($placeholders)', sessionIds);
+          'DELETE FROM memory_metrics WHERE session_id IN ($placeholders)',
+          sessionIds);
       await txn.rawDelete(
-          'DELETE FROM startup_metrics WHERE session_id IN ($placeholders)', sessionIds);
+          'DELETE FROM startup_metrics WHERE session_id IN ($placeholders)',
+          sessionIds);
       await txn.rawDelete(
-          'DELETE FROM timeline_events WHERE session_id IN ($placeholders)', sessionIds);
+          'DELETE FROM timeline_events WHERE session_id IN ($placeholders)',
+          sessionIds);
       await txn.rawDelete(
-          'DELETE FROM db_connections WHERE session_id IN ($placeholders)', sessionIds);
+          'DELETE FROM db_connections WHERE session_id IN ($placeholders)',
+          sessionIds);
       await txn.rawDelete(
-          'DELETE FROM db_queries WHERE session_id IN ($placeholders)', sessionIds);
+          'DELETE FROM db_queries WHERE session_id IN ($placeholders)',
+          sessionIds);
       await txn.rawDelete(
-          'DELETE FROM db_schemas WHERE session_id IN ($placeholders)', sessionIds);
+          'DELETE FROM db_schemas WHERE session_id IN ($placeholders)',
+          sessionIds);
       await txn.rawDelete(
-          'DELETE FROM sessions WHERE session_id IN ($placeholders)', sessionIds);
+          'DELETE FROM sessions WHERE session_id IN ($placeholders)',
+          sessionIds);
     });
   }
 }

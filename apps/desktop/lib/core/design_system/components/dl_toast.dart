@@ -104,8 +104,10 @@ class _DlToastItemState extends ConsumerState<_DlToastItem> {
           ),
           const SizedBox(width: SpacingTokens.sm),
           GestureDetector(
-            onTap: () => ref.read(dlToastProvider.notifier).dismiss(widget.toast.id),
-            child: Icon(Icons.close, size: 12, color: Colors.white.withValues(alpha: 0.6)),
+            onTap: () =>
+                ref.read(dlToastProvider.notifier).dismiss(widget.toast.id),
+            child: Icon(Icons.close,
+                size: 12, color: Colors.white.withValues(alpha: 0.6)),
           ),
         ],
       ),

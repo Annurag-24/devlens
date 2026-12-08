@@ -36,7 +36,8 @@ class CertificateSettingsSection extends ConsumerWidget {
           loading: () => const LinearProgressIndicator(),
           error: (e, _) => Text(
             'Failed to load certificate: $e',
-            style: TypographyTokens.bodySmall.copyWith(color: colors.textSecondary),
+            style: TypographyTokens.bodySmall
+                .copyWith(color: colors.textSecondary),
           ),
         ),
       ],
@@ -48,7 +49,8 @@ class CertificateSettingsSection extends ConsumerWidget {
       Icon(Icons.lock_outline, size: 16, color: ColorTokens.accentPrimary),
       const SizedBox(width: SpacingTokens.xs),
       Text('TLS / Secure LAN',
-          style: TypographyTokens.labelMedium.copyWith(color: colors.textPrimary)),
+          style:
+              TypographyTokens.labelMedium.copyWith(color: colors.textPrimary)),
     ]);
   }
 
@@ -81,7 +83,8 @@ class _StatusRow extends StatelessWidget {
     };
     return Row(children: [
       Text('Certificate Status',
-          style: TypographyTokens.bodySmall.copyWith(color: colors.textSecondary)),
+          style:
+              TypographyTokens.bodySmall.copyWith(color: colors.textSecondary)),
       const SizedBox(width: SpacingTokens.sm),
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -98,7 +101,8 @@ class _StatusRow extends StatelessWidget {
 }
 
 class _CertDetails extends StatelessWidget {
-  const _CertDetails({required this.cert, required this.colors, required this.ref});
+  const _CertDetails(
+      {required this.cert, required this.colors, required this.ref});
   final ServerCertificate cert;
   final DevLensColorExtension colors;
   final WidgetRef ref;
@@ -153,7 +157,8 @@ class _CertDetails extends StatelessWidget {
             child: const Text('Cancel'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFEF4444)),
+            style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFFEF4444)),
             onPressed: () async {
               Navigator.pop(ctx);
               final manager = await ref.read(certificateManagerProvider.future);
@@ -222,14 +227,16 @@ class _DetailRow extends StatelessWidget {
         SizedBox(
           width: 160,
           child: Text(label,
-              style: TypographyTokens.bodySmall.copyWith(color: colors.textSecondary)),
+              style: TypographyTokens.bodySmall
+                  .copyWith(color: colors.textSecondary)),
         ),
         Expanded(
           child: Text(
             value,
             style: monospace
                 ? const TextStyle(fontFamily: 'monospace', fontSize: 11)
-                : TypographyTokens.bodySmall.copyWith(color: colors.textPrimary),
+                : TypographyTokens.bodySmall
+                    .copyWith(color: colors.textPrimary),
             overflow: TextOverflow.ellipsis,
             maxLines: 2,
           ),

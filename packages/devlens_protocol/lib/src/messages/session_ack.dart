@@ -14,13 +14,16 @@ class SessionAck {
 
   factory SessionAck.fromJson(Map<String, dynamic> json) {
     return SessionAck(
-      result: json['result'] == 'accepted' ? SessionAckResult.accepted : SessionAckResult.rejected,
+      result: json['result'] == 'accepted'
+          ? SessionAckResult.accepted
+          : SessionAckResult.rejected,
       sessionId: json['sessionId'] as String?,
       desktopInstanceId: json['desktopInstanceId'] as String,
       negotiatedProtocolVersion: json['negotiatedProtocolVersion'] as String,
-      acceptedCapabilities:
-          (json['acceptedCapabilities'] as List<dynamic>?)?.map((e) => e as String).toList() ??
-              const [],
+      acceptedCapabilities: (json['acceptedCapabilities'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          const [],
       serverTimestamp: DateTime.parse(json['serverTimestamp'] as String),
       errorCode: json['errorCode'] as String?,
       errorMessage: json['errorMessage'] as String?,

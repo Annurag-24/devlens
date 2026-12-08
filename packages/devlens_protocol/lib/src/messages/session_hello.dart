@@ -27,8 +27,10 @@ class SessionHello {
       deviceModel: json['deviceModel'] as String,
       sessionRequestId: json['sessionRequestId'] as String,
       pairingToken: json['pairingToken'] as String,
-      capabilities:
-          (json['capabilities'] as List<dynamic>?)?.map((e) => e as String).toList() ?? const [],
+      capabilities: (json['capabilities'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          const [],
     );
   }
 

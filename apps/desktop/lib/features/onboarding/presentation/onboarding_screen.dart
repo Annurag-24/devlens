@@ -15,7 +15,8 @@ import '../../../core/theme/tokens/typography_tokens.dart';
 
 final _localIpProvider = FutureProvider<String>((ref) async {
   try {
-    final interfaces = await NetworkInterface.list(type: InternetAddressType.IPv4);
+    final interfaces =
+        await NetworkInterface.list(type: InternetAddressType.IPv4);
     for (final iface in interfaces) {
       for (final addr in iface.addresses) {
         if (!addr.isLoopback) return addr.address;
@@ -82,7 +83,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ],
             ),
           ),
-          _PageIndicator(current: _currentPage, total: _pageCount, colors: colors),
+          _PageIndicator(
+              current: _currentPage, total: _pageCount, colors: colors),
           const SizedBox(height: SpacingTokens.xl),
         ],
       ),
@@ -163,10 +165,12 @@ class _OnboardingPage extends StatelessWidget {
               ),
               const SizedBox(height: SpacingTokens.lg),
               Text(title,
-                  style: TypographyTokens.titleLarge.copyWith(color: colors.textPrimary)),
+                  style: TypographyTokens.titleLarge
+                      .copyWith(color: colors.textPrimary)),
               const SizedBox(height: SpacingTokens.xs),
               Text(subtitle,
-                  style: TypographyTokens.bodyMedium.copyWith(color: colors.textSecondary)),
+                  style: TypographyTokens.bodyMedium
+                      .copyWith(color: colors.textSecondary)),
               const SizedBox(height: SpacingTokens.xl),
               body,
               const SizedBox(height: SpacingTokens.xl),
@@ -193,13 +197,20 @@ class _WelcomePage extends StatelessWidget {
       subtitle: 'Your local-first mobile debugging and inspection platform.',
       colors: colors,
       body: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _FeatureRow(icon: Icons.wifi_outlined, label: 'Runs fully on your machine — no cloud'),
+        _FeatureRow(
+            icon: Icons.wifi_outlined,
+            label: 'Runs fully on your machine — no cloud'),
         const SizedBox(height: SpacingTokens.sm),
-        _FeatureRow(icon: Icons.network_check_outlined, label: 'Inspect network, logs, and performance'),
+        _FeatureRow(
+            icon: Icons.network_check_outlined,
+            label: 'Inspect network, logs, and performance'),
         const SizedBox(height: SpacingTokens.sm),
-        _FeatureRow(icon: Icons.storage_outlined, label: 'Query and browse SQLite databases'),
+        _FeatureRow(
+            icon: Icons.storage_outlined,
+            label: 'Query and browse SQLite databases'),
         const SizedBox(height: SpacingTokens.sm),
-        _FeatureRow(icon: Icons.flutter_dash, label: 'Flutter, iOS, and Android SDKs'),
+        _FeatureRow(
+            icon: Icons.flutter_dash, label: 'Flutter, iOS, and Android SDKs'),
       ]),
       action: _NextButton(label: "Let's go", onPressed: onNext),
     );
@@ -217,16 +228,32 @@ class _HowItWorksPage extends StatelessWidget {
       icon: Icons.cable_outlined,
       iconColor: const Color(0xFF7C3AED),
       title: 'How it works',
-      subtitle: 'DevLens runs a local WebSocket server your mobile app connects to.',
+      subtitle:
+          'DevLens runs a local WebSocket server your mobile app connects to.',
       colors: colors,
       body: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _StepRow(step: '1', label: 'Desktop app starts a WebSocket server on port ${AppConfig.defaultWebSocketPort}', colors: colors),
+        _StepRow(
+            step: '1',
+            label:
+                'Desktop app starts a WebSocket server on port ${AppConfig.defaultWebSocketPort}',
+            colors: colors),
         const SizedBox(height: SpacingTokens.md),
-        _StepRow(step: '2', label: 'Mobile SDK connects over your local Wi-Fi network', colors: colors),
+        _StepRow(
+            step: '2',
+            label: 'Mobile SDK connects over your local Wi-Fi network',
+            colors: colors),
         const SizedBox(height: SpacingTokens.md),
-        _StepRow(step: '3', label: 'Events stream in real-time — network, logs, performance, database', colors: colors),
+        _StepRow(
+            step: '3',
+            label:
+                'Events stream in real-time — network, logs, performance, database',
+            colors: colors),
         const SizedBox(height: SpacingTokens.md),
-        _StepRow(step: '4', label: 'All data stays on your machine. Nothing leaves your network.', colors: colors),
+        _StepRow(
+            step: '4',
+            label:
+                'All data stays on your machine. Nothing leaves your network.',
+            colors: colors),
       ]),
       action: _NextButton(label: 'Next', onPressed: onNext),
     );
@@ -234,7 +261,8 @@ class _HowItWorksPage extends StatelessWidget {
 }
 
 class _FlutterSetupPage extends StatelessWidget {
-  const _FlutterSetupPage({required this.onNext, required this.ip, required this.colors});
+  const _FlutterSetupPage(
+      {required this.onNext, required this.ip, required this.colors});
   final VoidCallback onNext;
   final String ip;
   final DevLensColorExtension colors;
@@ -263,7 +291,8 @@ await DevLens.init(
 }
 
 class _NativeSetupPage extends StatelessWidget {
-  const _NativeSetupPage({required this.onNext, required this.ip, required this.colors});
+  const _NativeSetupPage(
+      {required this.onNext, required this.ip, required this.colors});
   final VoidCallback onNext;
   final String ip;
   final DevLensColorExtension colors;
@@ -300,12 +329,14 @@ class _ReadyPage extends StatelessWidget {
           'DevLens will start a WebSocket server when you click '
           '"Start Server" in the Overview screen. '
           'Your mobile app will appear automatically once connected.',
-          style: TypographyTokens.bodyMedium.copyWith(color: colors.textSecondary),
+          style:
+              TypographyTokens.bodyMedium.copyWith(color: colors.textSecondary),
         ),
         const SizedBox(height: SpacingTokens.md),
         Text(
           'You can revisit this guide anytime from Settings > About.',
-          style: TypographyTokens.bodySmall.copyWith(color: colors.textTertiary),
+          style:
+              TypographyTokens.bodySmall.copyWith(color: colors.textTertiary),
         ),
       ]),
       action: _NextButton(label: 'Open DevLens', onPressed: onFinish),
@@ -324,13 +355,16 @@ class _FeatureRow extends StatelessWidget {
     return Row(children: [
       Icon(icon, size: 16, color: ColorTokens.accentPrimary),
       const SizedBox(width: SpacingTokens.sm),
-      Text(label, style: TypographyTokens.bodyMedium.copyWith(color: colors.textPrimary)),
+      Text(label,
+          style:
+              TypographyTokens.bodyMedium.copyWith(color: colors.textPrimary)),
     ]);
   }
 }
 
 class _StepRow extends StatelessWidget {
-  const _StepRow({required this.step, required this.label, required this.colors});
+  const _StepRow(
+      {required this.step, required this.label, required this.colors});
   final String step;
   final String label;
   final DevLensColorExtension colors;
@@ -346,14 +380,16 @@ class _StepRow extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
         ),
         alignment: Alignment.center,
-        child: Text(step, style: TypographyTokens.labelSmall.copyWith(color: Colors.white)),
+        child: Text(step,
+            style: TypographyTokens.labelSmall.copyWith(color: Colors.white)),
       ),
       const SizedBox(width: SpacingTokens.sm),
       Expanded(
         child: Padding(
           padding: const EdgeInsets.only(top: 3),
           child: Text(label,
-              style: TypographyTokens.bodyMedium.copyWith(color: colors.textPrimary)),
+              style: TypographyTokens.bodyMedium
+                  .copyWith(color: colors.textPrimary)),
         ),
       ),
     ]);
@@ -442,9 +478,15 @@ DevLens.shared.initialize(
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
-        _TabChip(label: 'Android', active: _tab == 0, onTap: () => setState(() => _tab = 0)),
+        _TabChip(
+            label: 'Android',
+            active: _tab == 0,
+            onTap: () => setState(() => _tab = 0)),
         const SizedBox(width: SpacingTokens.xs),
-        _TabChip(label: 'iOS', active: _tab == 1, onTap: () => setState(() => _tab = 1)),
+        _TabChip(
+            label: 'iOS',
+            active: _tab == 1,
+            onTap: () => setState(() => _tab = 1)),
       ]),
       const SizedBox(height: SpacingTokens.sm),
       _CodeBlock(code: snippet, colors: widget.colors),
@@ -453,7 +495,8 @@ DevLens.shared.initialize(
 }
 
 class _TabChip extends StatelessWidget {
-  const _TabChip({required this.label, required this.active, required this.onTap});
+  const _TabChip(
+      {required this.label, required this.active, required this.onTap});
   final String label;
   final bool active;
   final VoidCallback onTap;
@@ -467,7 +510,8 @@ class _TabChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         decoration: BoxDecoration(
           color: active ? ColorTokens.accentPrimary : Colors.transparent,
-          border: Border.all(color: active ? ColorTokens.accentPrimary : colors.border),
+          border: Border.all(
+              color: active ? ColorTokens.accentPrimary : colors.border),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Text(

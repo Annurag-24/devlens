@@ -13,13 +13,15 @@ import '../../../core/theme/app_theme.dart';
 const _availablePlugins = [
   {
     'name': 'Redux Inspector',
-    'description': 'Visualise Redux/BLoC state changes alongside network events.',
+    'description':
+        'Visualise Redux/BLoC state changes alongside network events.',
     'version': '0.1.0',
     'category': 'State Management',
   },
   {
     'name': 'GraphQL Inspector',
-    'description': 'Parse and display GraphQL queries, mutations and subscriptions.',
+    'description':
+        'Parse and display GraphQL queries, mutations and subscriptions.',
     'version': '0.1.0',
     'category': 'Network',
   },
@@ -74,7 +76,8 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevLensColorExtension>()!;
-    return Text(label, style: TypographyTokens.titleSmall.copyWith(color: colors.textPrimary));
+    return Text(label,
+        style: TypographyTokens.titleSmall.copyWith(color: colors.textPrimary));
   }
 }
 
@@ -101,7 +104,8 @@ class _PluginCard extends StatelessWidget {
               color: ColorTokens.accentPrimary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(Icons.extension_outlined, size: 18, color: ColorTokens.accentPrimary),
+            child: Icon(Icons.extension_outlined,
+                size: 18, color: ColorTokens.accentPrimary),
           ),
           const SizedBox(width: SpacingTokens.md),
           Expanded(
@@ -110,16 +114,20 @@ class _PluginCard extends StatelessWidget {
               children: [
                 Row(children: [
                   Text(plugin['name']!,
-                      style: TypographyTokens.titleSmall.copyWith(color: colors.textPrimary)),
+                      style: TypographyTokens.titleSmall
+                          .copyWith(color: colors.textPrimary)),
                   const SizedBox(width: SpacingTokens.xs),
                   Text('v${plugin['version']}',
-                      style: TypographyTokens.bodySmall.copyWith(color: colors.textTertiary)),
+                      style: TypographyTokens.bodySmall
+                          .copyWith(color: colors.textTertiary)),
                   const SizedBox(width: SpacingTokens.xs),
-                  const DlBadge(label: 'COMING SOON', variant: DlBadgeVariant.comingSoon),
+                  const DlBadge(
+                      label: 'COMING SOON', variant: DlBadgeVariant.comingSoon),
                 ]),
                 const SizedBox(height: 2),
                 Text(plugin['description']!,
-                    style: TypographyTokens.bodySmall.copyWith(color: colors.textSecondary)),
+                    style: TypographyTokens.bodySmall
+                        .copyWith(color: colors.textSecondary)),
               ],
             ),
           ),

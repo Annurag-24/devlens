@@ -6,7 +6,8 @@ class HeartbeatPing {
 
   final DateTime timestamp;
 
-  Map<String, dynamic> toJson() => {'timestamp': timestamp.toUtc().toIso8601String()};
+  Map<String, dynamic> toJson() =>
+      {'timestamp': timestamp.toUtc().toIso8601String()};
 }
 
 class HeartbeatPong {
@@ -17,5 +18,6 @@ class HeartbeatPong {
 
   final DateTime timestamp;
 
-  Map<String, dynamic> toJson() => {'timestamp': timestamp.toUtc().toIso8601String()};
+  Map<String, dynamic> toJson() =>
+      {'timestamp': timestamp.toUtc().toIso8601String()};
 }

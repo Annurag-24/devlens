@@ -22,8 +22,10 @@ class OverviewTab extends StatelessWidget {
           _section(context, 'General', [
             _row(colors, 'URL', record.url),
             _row(colors, 'Method', record.method),
-            _row(colors, 'Status', record.statusCode?.toString() ?? _statusLabel(record)),
-            _row(colors, 'Duration', record.durationMs != null ? '${record.durationMs}ms' : '—'),
+            _row(colors, 'Status',
+                record.statusCode?.toString() ?? _statusLabel(record)),
+            _row(colors, 'Duration',
+                record.durationMs != null ? '${record.durationMs}ms' : '—'),
             _row(colors, 'Platform', record.platform),
             _row(colors, 'SDK Version', record.sdkVersion),
             _row(colors, 'App Version', record.appVersion),
@@ -33,7 +35,8 @@ class OverviewTab extends StatelessWidget {
             const SizedBox(height: SpacingTokens.lg),
             _section(context, 'Error', [
               _row(colors, 'Type', record.failureType!.name),
-              if (record.errorMessage != null) _row(colors, 'Message', record.errorMessage!),
+              if (record.errorMessage != null)
+                _row(colors, 'Message', record.errorMessage!),
             ]),
           ],
         ],
@@ -56,7 +59,9 @@ class OverviewTab extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: TypographyTokens.labelSmall.copyWith(fontWeight: FontWeight.w700)),
+        Text(title,
+            style: TypographyTokens.labelSmall
+                .copyWith(fontWeight: FontWeight.w700)),
         const SizedBox(height: SpacingTokens.xs),
         ...rows,
       ],
@@ -71,12 +76,14 @@ class OverviewTab extends StatelessWidget {
         children: [
           SizedBox(
             width: 120,
-            child:
-                Text(key, style: TypographyTokens.bodySmall.copyWith(color: colors.textSecondary)),
+            child: Text(key,
+                style: TypographyTokens.bodySmall
+                    .copyWith(color: colors.textSecondary)),
           ),
           Expanded(
             child: SelectableText(value,
-                style: TypographyTokens.bodySmall.copyWith(fontFamily: 'monospace')),
+                style: TypographyTokens.bodySmall
+                    .copyWith(fontFamily: 'monospace')),
           ),
         ],
       ),

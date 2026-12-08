@@ -28,7 +28,8 @@ class BodyTab extends StatelessWidget {
         padding: const EdgeInsets.all(SpacingTokens.md),
         child: Text(
           'No $label body',
-          style: TypographyTokens.bodySmall.copyWith(color: colors.textSecondary),
+          style:
+              TypographyTokens.bodySmall.copyWith(color: colors.textSecondary),
         ),
       );
     }
@@ -43,7 +44,8 @@ class BodyTab extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: SpacingTokens.sm),
               child: Text(
                 'Showing first ${_formatBytes(body!.length)} of ${_formatBytes(bodySize!)} (truncated)',
-                style: TypographyTokens.labelSmall.copyWith(color: ColorTokens.accentWarning),
+                style: TypographyTokens.labelSmall
+                    .copyWith(color: ColorTokens.accentWarning),
               ),
             ),
           SelectableText(

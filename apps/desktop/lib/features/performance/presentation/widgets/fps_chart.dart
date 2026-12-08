@@ -23,7 +23,8 @@ class FpsChart extends StatelessWidget {
       child: batches.isEmpty
           ? Center(
               child: Text('No frame data',
-                  style: TypographyTokens.bodySmall.copyWith(color: colors.textTertiary)))
+                  style: TypographyTokens.bodySmall
+                      .copyWith(color: colors.textTertiary)))
           : CustomPaint(
               painter: _FpsChartPainter(
                 batches: batches.reversed.take(60).toList(),
@@ -75,12 +76,14 @@ class _FpsChartPainter extends CustomPainter {
     final fillPaint = Paint()
       ..color = lineColor.withValues(alpha: 0.08)
       ..style = PaintingStyle.fill;
-    final labelStyle = TextStyle(color: labelColor, fontSize: 9, fontFamily: 'JetBrains Mono');
+    final labelStyle =
+        TextStyle(color: labelColor, fontSize: 9, fontFamily: 'JetBrains Mono');
 
     // Grid lines
     for (final fps in [0.0, 30.0, 60.0]) {
       final y = _paddingTop + chartH * (1 - fps / maxFps);
-      canvas.drawLine(Offset(_paddingLeft, y), Offset(size.width - _paddingRight, y), gridPaint);
+      canvas.drawLine(Offset(_paddingLeft, y),
+          Offset(size.width - _paddingRight, y), gridPaint);
       _drawLabel(canvas, '${fps.toInt()}', Offset(2, y - 6), labelStyle);
     }
 

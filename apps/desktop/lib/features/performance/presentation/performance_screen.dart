@@ -78,11 +78,15 @@ class _MetricRow extends StatelessWidget {
     final allFrames = frames.expand((b) => b.frames).toList();
     final totalFrames = allFrames.length;
     final jankyFrames = allFrames.where((f) => f.isJanky).length;
-    final jankPct = totalFrames > 0 ? (jankyFrames / totalFrames * 100).toStringAsFixed(1) : '—';
+    final jankPct = totalFrames > 0
+        ? (jankyFrames / totalFrames * 100).toStringAsFixed(1)
+        : '—';
 
-    final latestFps = frames.isNotEmpty ? frames.first.averageFps.toStringAsFixed(1) : '—';
+    final latestFps =
+        frames.isNotEmpty ? frames.first.averageFps.toStringAsFixed(1) : '—';
 
-    final latestMemMb = memory.isNotEmpty ? memory.first.rssMb.toStringAsFixed(1) : '—';
+    final latestMemMb =
+        memory.isNotEmpty ? memory.first.rssMb.toStringAsFixed(1) : '—';
 
     return Row(
       children: [
@@ -129,6 +133,7 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevLensColorExtension>()!;
-    return Text(label, style: TypographyTokens.titleSmall.copyWith(color: colors.textPrimary));
+    return Text(label,
+        style: TypographyTokens.titleSmall.copyWith(color: colors.textPrimary));
   }
 }

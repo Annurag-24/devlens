@@ -17,7 +17,9 @@ void main() {
       expect(fp, equals(expected));
     });
 
-    test('fingerprint has correct format: 95 chars (32 bytes * 2 hex + 31 colons)', () {
+    test(
+        'fingerprint has correct format: 95 chars (32 bytes * 2 hex + 31 colons)',
+        () {
       final fp = FingerprintCalculator.fromDer(utf8.encode('test'));
       // 32 hex pairs + 31 colons = 95 chars
       expect(fp.length, equals(95));

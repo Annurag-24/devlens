@@ -13,7 +13,8 @@ void main() {
   group('Protocol fixture — session_hello', () {
     test('round-trips through SessionHello', () {
       final fixture = _loadFixture('session_hello.json');
-      final hello = SessionHello.fromJson(fixture['payload'] as Map<String, dynamic>);
+      final hello =
+          SessionHello.fromJson(fixture['payload'] as Map<String, dynamic>);
       final roundTrip = hello.toJson();
       expect(roundTrip['protocolVersion'], equals('1.0.0'));
       expect(roundTrip['platform'], equals('android'));
@@ -22,7 +23,8 @@ void main() {
 
     test('validate() passes for fixture', () {
       final fixture = _loadFixture('session_hello.json');
-      final hello = SessionHello.fromJson(fixture['payload'] as Map<String, dynamic>);
+      final hello =
+          SessionHello.fromJson(fixture['payload'] as Map<String, dynamic>);
       expect(hello.validate(), isEmpty);
     });
   });
@@ -30,7 +32,8 @@ void main() {
   group('Protocol fixture — session_ack_success', () {
     test('round-trips through SessionAck accepted', () {
       final fixture = _loadFixture('session_ack_success.json');
-      final ack = SessionAck.fromJson(fixture['payload'] as Map<String, dynamic>);
+      final ack =
+          SessionAck.fromJson(fixture['payload'] as Map<String, dynamic>);
       expect(ack.result, equals(SessionAckResult.accepted));
       expect(ack.sessionId, equals('sess-test-001'));
       expect(ack.negotiatedProtocolVersion, equals('1.0.0'));
@@ -38,7 +41,8 @@ void main() {
 
     test('re-serializes to same keys', () {
       final fixture = _loadFixture('session_ack_success.json');
-      final ack = SessionAck.fromJson(fixture['payload'] as Map<String, dynamic>);
+      final ack =
+          SessionAck.fromJson(fixture['payload'] as Map<String, dynamic>);
       final json = ack.toJson();
       expect(json['result'], equals('accepted'));
       expect(json.containsKey('errorCode'), isFalse);
@@ -48,7 +52,8 @@ void main() {
   group('Protocol fixture — session_ack_error', () {
     test('parses rejected ack', () {
       final fixture = _loadFixture('session_ack_error.json');
-      final ack = SessionAck.fromJson(fixture['payload'] as Map<String, dynamic>);
+      final ack =
+          SessionAck.fromJson(fixture['payload'] as Map<String, dynamic>);
       expect(ack.result, equals(SessionAckResult.rejected));
       expect(ack.errorCode, equals('INVALID_PAIRING_TOKEN'));
       expect(ack.sessionId, isNull);

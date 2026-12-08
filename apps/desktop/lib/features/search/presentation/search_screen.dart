@@ -13,9 +13,11 @@ import '../../../core/theme/tokens/spacing_tokens.dart';
 import '../../../core/theme/tokens/typography_tokens.dart';
 
 final _searchTextProvider = StateProvider<String>((ref) => '');
-final _searchScopeProvider = StateProvider<SearchScope>((ref) => SearchScope.all);
+final _searchScopeProvider =
+    StateProvider<SearchScope>((ref) => SearchScope.all);
 
-final _searchResultsProvider = FutureProvider.autoDispose<List<SearchResult>>((ref) async {
+final _searchResultsProvider =
+    FutureProvider.autoDispose<List<SearchResult>>((ref) async {
   final text = ref.watch(_searchTextProvider);
   final scope = ref.watch(_searchScopeProvider);
   if (text.trim().isEmpty) return [];
@@ -48,7 +50,8 @@ class SearchScreen extends ConsumerWidget {
                 return const DlEmptyState(
                   icon: Icons.search_outlined,
                   title: 'Search across your session',
-                  description: 'Find network requests, logs, database queries, and custom events',
+                  description:
+                      'Find network requests, logs, database queries, and custom events',
                 );
               }
               if (items.isEmpty) {
@@ -68,7 +71,8 @@ class SearchScreen extends ConsumerWidget {
 }
 
 class _SearchHeader extends ConsumerWidget {
-  const _SearchHeader({required this.colors, required this.text, required this.scope});
+  const _SearchHeader(
+      {required this.colors, required this.text, required this.scope});
 
   final DevLensColorExtension colors;
   final String text;
@@ -81,7 +85,9 @@ class _SearchHeader extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Search', style: TypographyTokens.titleMedium.copyWith(color: colors.textPrimary)),
+          Text('Search',
+              style: TypographyTokens.titleMedium
+                  .copyWith(color: colors.textPrimary)),
           const SizedBox(height: SpacingTokens.sm),
           TextField(
             autofocus: true,
@@ -91,7 +97,8 @@ class _SearchHeader extends ConsumerWidget {
               suffixIcon: text.isNotEmpty
                   ? IconButton(
                       icon: const Icon(Icons.clear, size: 16),
-                      onPressed: () => ref.read(_searchTextProvider.notifier).state = '',
+                      onPressed: () =>
+                          ref.read(_searchTextProvider.notifier).state = '',
                     )
                   : null,
               border: OutlineInputBorder(
@@ -133,7 +140,8 @@ class _ScopeChips extends ConsumerWidget {
           onSelected: (_) => ref.read(_searchScopeProvider.notifier).state = s,
           backgroundColor: colors.surface100,
           selectedColor: ColorTokens.accentPrimary.withValues(alpha: 0.1),
-          side: BorderSide(color: active ? ColorTokens.accentPrimary : colors.border),
+          side: BorderSide(
+              color: active ? ColorTokens.accentPrimary : colors.border),
           padding: const EdgeInsets.symmetric(horizontal: 4),
         );
       }).toList(),
@@ -141,12 +149,12 @@ class _ScopeChips extends ConsumerWidget {
   }
 
   String _scopeLabel(SearchScope s) => switch (s) {
-    SearchScope.all => 'All',
-    SearchScope.network => 'Network',
-    SearchScope.logs => 'Logs',
-    SearchScope.database => 'Database',
-    SearchScope.custom => 'Events',
-  };
+        SearchScope.all => 'All',
+        SearchScope.network => 'Network',
+        SearchScope.logs => 'Logs',
+        SearchScope.database => 'Database',
+        SearchScope.custom => 'Events',
+      };
 }
 
 class _ResultsList extends StatelessWidget {
@@ -186,13 +194,15 @@ class _ResultTile extends StatelessWidget {
               children: [
                 Text(
                   item.title,
-                  style: TypographyTokens.bodyMedium.copyWith(color: colors.textPrimary),
+                  style: TypographyTokens.bodyMedium
+                      .copyWith(color: colors.textPrimary),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
                   item.excerpt,
-                  style: TypographyTokens.bodySmall.copyWith(color: colors.textSecondary),
+                  style: TypographyTokens.bodySmall
+                      .copyWith(color: colors.textSecondary),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -220,7 +230,8 @@ class _ModuleBadge extends StatelessWidget {
       ),
       child: Text(
         module,
-        style: TypographyTokens.labelSmall.copyWith(color: ColorTokens.accentPrimary),
+        style: TypographyTokens.labelSmall
+            .copyWith(color: ColorTokens.accentPrimary),
       ),
     );
   }

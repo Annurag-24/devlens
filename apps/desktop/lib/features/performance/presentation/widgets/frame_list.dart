@@ -24,7 +24,8 @@ class FrameList extends StatelessWidget {
         ),
         child: Center(
           child: Text('No frame batches yet',
-              style: TypographyTokens.bodySmall.copyWith(color: colors.textTertiary)),
+              style: TypographyTokens.bodySmall
+                  .copyWith(color: colors.textTertiary)),
         ),
       );
     }
@@ -48,7 +49,8 @@ class _FrameBatchRow extends StatelessWidget {
     final ts = _formatTime(batch.batchTimestamp);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.md, vertical: SpacingTokens.sm),
+      padding: const EdgeInsets.symmetric(
+          horizontal: SpacingTokens.md, vertical: SpacingTokens.sm),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: colors.border)),
       ),
@@ -67,9 +69,12 @@ class _FrameBatchRow extends StatelessWidget {
           const SizedBox(width: SpacingTokens.md),
           Expanded(
             child: Text('$total frames  •  $jank janky',
-                style: TypographyTokens.bodySmall.copyWith(color: colors.textSecondary)),
+                style: TypographyTokens.bodySmall
+                    .copyWith(color: colors.textSecondary)),
           ),
-          Text(ts, style: TypographyTokens.labelSmall.copyWith(color: colors.textTertiary)),
+          Text(ts,
+              style: TypographyTokens.labelSmall
+                  .copyWith(color: colors.textTertiary)),
         ],
       ),
     );

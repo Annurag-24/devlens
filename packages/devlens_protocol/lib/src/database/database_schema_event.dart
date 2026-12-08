@@ -79,14 +79,17 @@ class DatabaseTableSchema {
     return DatabaseTableSchema(
       name: json['name'] as String,
       columns: (json['columns'] as List<dynamic>?)
-              ?.map((c) => DatabaseColumnSchema.fromJson(c as Map<String, dynamic>))
+              ?.map((c) =>
+                  DatabaseColumnSchema.fromJson(c as Map<String, dynamic>))
               .toList() ??
           const [],
       indexes: (json['indexes'] as List<dynamic>?)
-              ?.map((i) => DatabaseIndexSchema.fromJson(i as Map<String, dynamic>))
+              ?.map((i) =>
+                  DatabaseIndexSchema.fromJson(i as Map<String, dynamic>))
               .toList() ??
           const [],
-      foreignKeys: (json['foreignKeys'] as List<dynamic>?)?.cast<String>() ?? const [],
+      foreignKeys:
+          (json['foreignKeys'] as List<dynamic>?)?.cast<String>() ?? const [],
       isView: json['isView'] as bool? ?? false,
       rowCount: json['rowCount'] as int?,
     );
@@ -133,7 +136,8 @@ class DatabaseSchemaEvent {
       capturedAt: DateTime.parse(json['capturedAt'] as String),
       schemaVersion: json['schemaVersion'] as int?,
       tables: (json['tables'] as List<dynamic>?)
-              ?.map((t) => DatabaseTableSchema.fromJson(t as Map<String, dynamic>))
+              ?.map((t) =>
+                  DatabaseTableSchema.fromJson(t as Map<String, dynamic>))
               .toList() ??
           const [],
       sdkVersion: json['sdkVersion'] as String? ?? '',

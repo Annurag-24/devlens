@@ -6,7 +6,8 @@ import 'database/app_database.dart';
 enum MaintenanceResult { ok, integrityError, error }
 
 class DatabaseMaintenanceService {
-  DatabaseMaintenanceService({required AppDatabase database, required Logger log})
+  DatabaseMaintenanceService(
+      {required AppDatabase database, required Logger log})
       : _db = database.db,
         _log = log;
 

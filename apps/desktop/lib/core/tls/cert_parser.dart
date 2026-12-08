@@ -12,7 +12,11 @@ class CertParser {
       );
     }
     final result = await Process.run(opensslPath, [
-      'x509', '-noout', '-dates', '-in', certPath,
+      'x509',
+      '-noout',
+      '-dates',
+      '-in',
+      certPath,
     ]);
 
     if (result.exitCode != 0) {
@@ -25,7 +29,8 @@ class CertParser {
 
     for (final line in stdout.split('\n')) {
       if (line.startsWith('notBefore=')) {
-        notBefore = _parseOpenSslDate(line.substring('notBefore='.length).trim());
+        notBefore =
+            _parseOpenSslDate(line.substring('notBefore='.length).trim());
       } else if (line.startsWith('notAfter=')) {
         notAfter = _parseOpenSslDate(line.substring('notAfter='.length).trim());
       }
@@ -41,8 +46,18 @@ class CertParser {
   // Parses: "Jan  1 00:00:00 2024 GMT"
   static DateTime _parseOpenSslDate(String s) {
     const months = {
-      'Jan': 1, 'Feb': 2, 'Mar': 3, 'Apr': 4, 'May': 5, 'Jun': 6,
-      'Jul': 7, 'Aug': 8, 'Sep': 9, 'Oct': 10, 'Nov': 11, 'Dec': 12,
+      'Jan': 1,
+      'Feb': 2,
+      'Mar': 3,
+      'Apr': 4,
+      'May': 5,
+      'Jun': 6,
+      'Jul': 7,
+      'Aug': 8,
+      'Sep': 9,
+      'Oct': 10,
+      'Nov': 11,
+      'Dec': 12,
     };
     final parts = s.split(RegExp(r'\s+'));
     // Format: Month Day HH:MM:SS Year GMT

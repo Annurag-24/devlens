@@ -36,10 +36,12 @@ class DatabaseConnectionRecord {
       adapterName: row['adapter_name'] as String,
       schemaVersion: row['schema_version'] as int?,
       status: row['status'] as String,
-      connectedAt:
-          DateTime.fromMillisecondsSinceEpoch(row['connected_at'] as int, isUtc: true),
+      connectedAt: DateTime.fromMillisecondsSinceEpoch(
+          row['connected_at'] as int,
+          isUtc: true),
       disconnectedAt: row['disconnected_at'] != null
-          ? DateTime.fromMillisecondsSinceEpoch(row['disconnected_at'] as int, isUtc: true)
+          ? DateTime.fromMillisecondsSinceEpoch(row['disconnected_at'] as int,
+              isUtc: true)
           : null,
     );
   }
@@ -60,7 +62,8 @@ class DatabaseConnectionRecord {
     };
   }
 
-  DatabaseConnectionRecord copyWith({String? status, DateTime? disconnectedAt}) {
+  DatabaseConnectionRecord copyWith(
+      {String? status, DateTime? disconnectedAt}) {
     return DatabaseConnectionRecord(
       connectionId: connectionId,
       sessionId: sessionId,

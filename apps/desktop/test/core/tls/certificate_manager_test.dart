@@ -56,7 +56,8 @@ void main() {
 
       final cert = await manager.getOrCreate();
       expect(cert.fingerprint, isNotEmpty);
-      expect(cert.fingerprint, matches(RegExp(r'^[0-9A-F]{2}(:[0-9A-F]{2}){31}$')));
+      expect(cert.fingerprint,
+          matches(RegExp(r'^[0-9A-F]{2}(:[0-9A-F]{2}){31}$')));
       expect(cert.isExpired, isFalse);
       expect(File(manager.certPath).existsSync(), isTrue);
       expect(File(manager.keyPath).existsSync(), isTrue);

@@ -2,7 +2,10 @@ package com.devlens.android.custom
 
 import com.devlens.android.transport.AndroidTransportClient
 import org.json.JSONObject
-import java.time.Instant
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 import java.util.UUID
 
 class CustomEventCapture(
@@ -39,7 +42,9 @@ class CustomEventCapture(
     }
 
     private fun send(data: CustomEventData, sessionId: String) {
-        val timestampStr = Instant.ofEpochMilli(data.timestamp).toString()
+        val timestampStr = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)
+            .apply { timeZone = TimeZone.getTimeZone("UTC") }
+            .format(Date(data.timestamp))
         val payload = JSONObject().apply {
             put("eventId", data.eventId)
             put("eventName", data.eventName)

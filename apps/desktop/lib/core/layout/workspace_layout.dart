@@ -71,9 +71,11 @@ class DlWorkspaceLayout extends StatelessWidget {
                 const SizedBox(width: SpacingTokens.sm),
                 Row(
                   mainAxisSize: MainAxisSize.min,
-                  children:
-                      actions.expand((w) => [w, const SizedBox(width: SpacingTokens.xs)]).toList()
-                        ..removeLast(),
+                  children: actions
+                      .expand(
+                          (w) => [w, const SizedBox(width: SpacingTokens.xs)])
+                      .toList()
+                    ..removeLast(),
                 ),
               ],
             ],

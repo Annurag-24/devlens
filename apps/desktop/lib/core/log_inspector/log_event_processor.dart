@@ -5,7 +5,8 @@ import 'log_record.dart';
 import 'log_repository.dart';
 
 class LogEventProcessor {
-  LogEventProcessor({required LogRepository repository}) : _repository = repository;
+  LogEventProcessor({required LogRepository repository})
+      : _repository = repository;
 
   final LogRepository _repository;
   final _log = Logger('LogEventProcessor');

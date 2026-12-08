@@ -81,7 +81,8 @@ class SqliteNetworkRepository implements NetworkRepository {
         'app_version': r.appVersion,
         'status': r.status.name,
         'status_code': r.statusCode,
-        'response_headers': r.responseHeaders != null ? jsonEncode(r.responseHeaders) : null,
+        'response_headers':
+            r.responseHeaders != null ? jsonEncode(r.responseHeaders) : null,
         'response_body': r.responseBody,
         'response_body_truncated': r.responseBodyTruncated ? 1 : 0,
         'response_body_size': r.responseBodySize,
@@ -102,13 +103,15 @@ class SqliteNetworkRepository implements NetworkRepository {
       host: row['host'] as String,
       port: row['port'] as int,
       path: row['path'] as String,
-      queryParameters:
-          Map<String, String>.from(jsonDecode(row['query_parameters'] as String) as Map),
-      requestHeaders: Map<String, String>.from(jsonDecode(row['request_headers'] as String) as Map),
+      queryParameters: Map<String, String>.from(
+          jsonDecode(row['query_parameters'] as String) as Map),
+      requestHeaders: Map<String, String>.from(
+          jsonDecode(row['request_headers'] as String) as Map),
       requestBody: row['request_body'] as String?,
       requestBodyTruncated: (row['request_body_truncated'] as int) == 1,
       requestBodySize: row['request_body_size'] as int?,
-      requestTimestamp: DateTime.fromMillisecondsSinceEpoch(row['request_timestamp'] as int),
+      requestTimestamp:
+          DateTime.fromMillisecondsSinceEpoch(row['request_timestamp'] as int),
       captureAdapter: row['capture_adapter'] as String,
       sdkVersion: row['sdk_version'] as String,
       platform: row['platform'] as String,
@@ -119,13 +122,15 @@ class SqliteNetworkRepository implements NetworkRepository {
       ),
       statusCode: row['status_code'] as int?,
       responseHeaders: row['response_headers'] != null
-          ? Map<String, String>.from(jsonDecode(row['response_headers'] as String) as Map)
+          ? Map<String, String>.from(
+              jsonDecode(row['response_headers'] as String) as Map)
           : null,
       responseBody: row['response_body'] as String?,
       responseBodyTruncated: (row['response_body_truncated'] as int) == 1,
       responseBodySize: row['response_body_size'] as int?,
       responseTimestamp: row['response_timestamp'] != null
-          ? DateTime.fromMillisecondsSinceEpoch(row['response_timestamp'] as int)
+          ? DateTime.fromMillisecondsSinceEpoch(
+              row['response_timestamp'] as int)
           : null,
       durationMs: row['duration_ms'] as int?,
       failureType: row['failure_type'] != null

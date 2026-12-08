@@ -32,7 +32,8 @@ class InMemorySessionRepository implements SessionRepository {
 
   @override
   Future<List<DebugSession>> getRecentSessions({int limit = 50}) async {
-    return _sessions.values.toList()..sort((a, b) => b.startedAt.compareTo(a.startedAt));
+    return _sessions.values.toList()
+      ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
   }
 
   @override

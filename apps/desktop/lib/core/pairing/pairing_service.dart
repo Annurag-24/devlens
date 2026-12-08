@@ -30,9 +30,11 @@ class PairingService {
     final token = _generateSecureToken();
     _currentToken = PairingToken(
       value: token,
-      expiresAt: DateTime.now().add(Duration(seconds: _config.pairingTokenExpirySeconds)),
+      expiresAt: DateTime.now()
+          .add(Duration(seconds: _config.pairingTokenExpirySeconds)),
     );
-    _log.info('Pairing token generated (expires in ${_config.pairingTokenExpirySeconds}s)');
+    _log.info(
+        'Pairing token generated (expires in ${_config.pairingTokenExpirySeconds}s)');
     return _currentToken!;
   }
 

@@ -19,8 +19,11 @@ class DlPrimaryButton extends StatelessWidget {
   final IconData? icon;
 
   @override
-  Widget build(BuildContext context) =>
-      _DlButton(label: label, onPressed: onPressed, icon: icon, variant: _ButtonVariant.primary);
+  Widget build(BuildContext context) => _DlButton(
+      label: label,
+      onPressed: onPressed,
+      icon: icon,
+      variant: _ButtonVariant.primary);
 }
 
 class DlSecondaryButton extends StatelessWidget {
@@ -35,8 +38,11 @@ class DlSecondaryButton extends StatelessWidget {
   final IconData? icon;
 
   @override
-  Widget build(BuildContext context) =>
-      _DlButton(label: label, onPressed: onPressed, icon: icon, variant: _ButtonVariant.secondary);
+  Widget build(BuildContext context) => _DlButton(
+      label: label,
+      onPressed: onPressed,
+      icon: icon,
+      variant: _ButtonVariant.secondary);
 }
 
 class DlGhostButton extends StatelessWidget {
@@ -51,8 +57,11 @@ class DlGhostButton extends StatelessWidget {
   final IconData? icon;
 
   @override
-  Widget build(BuildContext context) =>
-      _DlButton(label: label, onPressed: onPressed, icon: icon, variant: _ButtonVariant.ghost);
+  Widget build(BuildContext context) => _DlButton(
+      label: label,
+      onPressed: onPressed,
+      icon: icon,
+      variant: _ButtonVariant.ghost);
 }
 
 class DlDangerButton extends StatelessWidget {
@@ -67,8 +76,11 @@ class DlDangerButton extends StatelessWidget {
   final IconData? icon;
 
   @override
-  Widget build(BuildContext context) =>
-      _DlButton(label: label, onPressed: onPressed, icon: icon, variant: _ButtonVariant.danger);
+  Widget build(BuildContext context) => _DlButton(
+      label: label,
+      onPressed: onPressed,
+      icon: icon,
+      variant: _ButtonVariant.danger);
 }
 
 class DlIconButton extends StatefulWidget {
@@ -188,14 +200,18 @@ class _DlButtonState extends State<_DlButton> {
     if (disabled) return Colors.black.withValues(alpha: 0.04);
     switch (widget.variant) {
       case _ButtonVariant.primary:
-        return _hovered ? ColorTokens.accentPrimaryHover : ColorTokens.accentPrimary;
+        return _hovered
+            ? ColorTokens.accentPrimaryHover
+            : ColorTokens.accentPrimary;
       case _ButtonVariant.danger:
         return _hovered
             ? ColorTokens.accentDanger.withValues(alpha: 0.9)
             : ColorTokens.accentDanger;
       case _ButtonVariant.secondary:
       case _ButtonVariant.ghost:
-        return _hovered ? Colors.black.withValues(alpha: 0.06) : Colors.transparent;
+        return _hovered
+            ? Colors.black.withValues(alpha: 0.06)
+            : Colors.transparent;
     }
   }
 
@@ -214,7 +230,8 @@ class _DlButtonState extends State<_DlButton> {
   Border? _border() {
     switch (widget.variant) {
       case _ButtonVariant.secondary:
-        return Border.all(color: ColorTokens.accentPrimary.withValues(alpha: 0.5));
+        return Border.all(
+            color: ColorTokens.accentPrimary.withValues(alpha: 0.5));
       case _ButtonVariant.primary:
       case _ButtonVariant.ghost:
       case _ButtonVariant.danger:

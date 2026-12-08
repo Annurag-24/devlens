@@ -23,7 +23,8 @@ class MemoryChart extends StatelessWidget {
       child: records.isEmpty
           ? Center(
               child: Text('No memory data',
-                  style: TypographyTokens.bodySmall.copyWith(color: colors.textTertiary)))
+                  style: TypographyTokens.bodySmall
+                      .copyWith(color: colors.textTertiary)))
           : CustomPaint(
               painter: _MemoryChartPainter(
                 records: records.reversed.take(120).toList(),
@@ -75,13 +76,16 @@ class _MemoryChartPainter extends CustomPainter {
     final fillPaint = Paint()
       ..color = lineColor.withValues(alpha: 0.08)
       ..style = PaintingStyle.fill;
-    final labelStyle = TextStyle(color: labelColor, fontSize: 9, fontFamily: 'JetBrains Mono');
+    final labelStyle =
+        TextStyle(color: labelColor, fontSize: 9, fontFamily: 'JetBrains Mono');
 
     final steps = [0.0, maxMb / 2, maxMb];
     for (final mb in steps) {
       final y = _paddingTop + chartH * (1 - mb / maxMb);
-      canvas.drawLine(Offset(_paddingLeft, y), Offset(size.width - _paddingRight, y), gridPaint);
-      _drawLabel(canvas, '${mb.toStringAsFixed(0)}M', Offset(2, y - 6), labelStyle);
+      canvas.drawLine(Offset(_paddingLeft, y),
+          Offset(size.width - _paddingRight, y), gridPaint);
+      _drawLabel(
+          canvas, '${mb.toStringAsFixed(0)}M', Offset(2, y - 6), labelStyle);
     }
 
     final stepX = chartW / math.max(mbList.length - 1, 1);

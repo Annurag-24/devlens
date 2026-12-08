@@ -8,7 +8,8 @@ enum PerformanceEventType {
   static PerformanceEventType fromString(String value) {
     return PerformanceEventType.values.firstWhere(
       (e) => e.name == value,
-      orElse: () => throw ArgumentError('Unknown performance event type: $value'),
+      orElse: () =>
+          throw ArgumentError('Unknown performance event type: $value'),
     );
   }
 }

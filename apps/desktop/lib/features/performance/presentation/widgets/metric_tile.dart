@@ -36,15 +36,20 @@ class MetricTile extends StatelessWidget {
           Row(children: [
             Icon(icon, size: 14, color: colors.textTertiary),
             const SizedBox(width: SpacingTokens.xs),
-            Text(label, style: TypographyTokens.labelSmall.copyWith(color: colors.textTertiary)),
+            Text(label,
+                style: TypographyTokens.labelSmall
+                    .copyWith(color: colors.textTertiary)),
           ]),
           const SizedBox(height: SpacingTokens.sm),
           Text(
             unit.isNotEmpty ? '$value $unit' : value,
-            style: TypographyTokens.titleLarge.copyWith(color: colors.textPrimary),
+            style:
+                TypographyTokens.titleLarge.copyWith(color: colors.textPrimary),
           ),
           const SizedBox(height: 2),
-          Text(subtitle, style: TypographyTokens.bodySmall.copyWith(color: colors.textTertiary)),
+          Text(subtitle,
+              style: TypographyTokens.bodySmall
+                  .copyWith(color: colors.textTertiary)),
         ],
       ),
     );

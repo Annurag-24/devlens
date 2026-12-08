@@ -60,7 +60,8 @@ class SessionExporter {
       where: 'session_id = ?',
       whereArgs: [sessionId],
     );
-    final session = sessionRows.isNotEmpty ? sessionRows.first : <String, dynamic>{};
+    final session =
+        sessionRows.isNotEmpty ? sessionRows.first : <String, dynamic>{};
 
     final networkRows = await db.query(
       'network_records',

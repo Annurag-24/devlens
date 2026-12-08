@@ -5,7 +5,8 @@ import '../../features/network/domain/network_record.dart';
 import '../../features/network/domain/network_repository.dart';
 
 class NetworkEventProcessor {
-  NetworkEventProcessor({required NetworkRepository repository}) : _repository = repository;
+  NetworkEventProcessor({required NetworkRepository repository})
+      : _repository = repository;
 
   final NetworkRepository _repository;
   final _log = Logger('NetworkEventProcessor');
@@ -63,7 +64,8 @@ class NetworkEventProcessor {
     ));
   }
 
-  Future<NetworkRecord?> _getExisting(String requestId) => _repository.getById(requestId);
+  Future<NetworkRecord?> _getExisting(String requestId) =>
+      _repository.getById(requestId);
 
   NetworkRecordStatus _statusFromCode(int code) {
     if (code < 400) return NetworkRecordStatus.success;

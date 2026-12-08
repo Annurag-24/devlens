@@ -17,10 +17,12 @@ class HeadersTab extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _HeaderSection(title: 'Request Headers', headers: record.requestHeaders),
+          _HeaderSection(
+              title: 'Request Headers', headers: record.requestHeaders),
           if (record.responseHeaders != null) ...[
             const SizedBox(height: SpacingTokens.lg),
-            _HeaderSection(title: 'Response Headers', headers: record.responseHeaders!),
+            _HeaderSection(
+                title: 'Response Headers', headers: record.responseHeaders!),
           ],
         ],
       ),
@@ -41,10 +43,14 @@ class _HeaderSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: TypographyTokens.labelSmall.copyWith(fontWeight: FontWeight.w700)),
+        Text(title,
+            style: TypographyTokens.labelSmall
+                .copyWith(fontWeight: FontWeight.w700)),
         const SizedBox(height: SpacingTokens.xs),
         if (headers.isEmpty)
-          Text('None', style: TypographyTokens.bodySmall.copyWith(color: colors.textSecondary))
+          Text('None',
+              style: TypographyTokens.bodySmall
+                  .copyWith(color: colors.textSecondary))
         else
           ...headers.entries.map((e) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 3),
@@ -54,12 +60,14 @@ class _HeaderSection extends StatelessWidget {
                     SizedBox(
                       width: 160,
                       child: SelectableText(e.key,
-                          style: TypographyTokens.bodySmall
-                              .copyWith(color: colors.textSecondary, fontFamily: 'monospace')),
+                          style: TypographyTokens.bodySmall.copyWith(
+                              color: colors.textSecondary,
+                              fontFamily: 'monospace')),
                     ),
                     Expanded(
                       child: SelectableText(e.value,
-                          style: TypographyTokens.bodySmall.copyWith(fontFamily: 'monospace')),
+                          style: TypographyTokens.bodySmall
+                              .copyWith(fontFamily: 'monospace')),
                     ),
                   ],
                 ),

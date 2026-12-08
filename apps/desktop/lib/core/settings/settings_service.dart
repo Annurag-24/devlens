@@ -46,7 +46,8 @@ class SettingsService {
       _prefs.setBool(_keyAutoStartServer, settings.autoStartServer),
       _prefs.setBool(_keyNetworkCapture, settings.networkCaptureDefault),
       _prefs.setBool(_keyLogCapture, settings.logCaptureDefault),
-      _prefs.setBool(_keyPerformanceCapture, settings.performanceCaptureDefault),
+      _prefs.setBool(
+          _keyPerformanceCapture, settings.performanceCaptureDefault),
       _prefs.setBool(_keyDatabaseCapture, settings.databaseCaptureDefault),
       _prefs.setInt(_keyMaxRetainedSessions, settings.maxRetainedSessions),
       _prefs.setInt(_keyMaxStorageMb, settings.maxStorageMb),

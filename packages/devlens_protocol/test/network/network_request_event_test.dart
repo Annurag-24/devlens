@@ -15,7 +15,10 @@ void main() {
         port: 443,
         path: '/users',
         queryParameters: {'page': '1'},
-        requestHeaders: {'content-type': 'application/json', 'authorization': '[REDACTED]'},
+        requestHeaders: {
+          'content-type': 'application/json',
+          'authorization': '[REDACTED]'
+        },
         requestTimestamp: DateTime.utc(2024, 6, 1, 10, 0, 0),
         captureAdapter: 'http',
         sdkVersion: '0.1.0',

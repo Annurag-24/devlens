@@ -57,8 +57,8 @@ void main() {
         'last_seen': now,
       });
 
-      final rows = await db.db.query('devices',
-          where: 'device_id = ?', whereArgs: ['dev-1']);
+      final rows = await db.db
+          .query('devices', where: 'device_id = ?', whereArgs: ['dev-1']);
       expect(rows.length, 1);
       expect(rows.first['display_name'], 'Pixel 8');
       expect(rows.first['platform'], 'android');
@@ -93,8 +93,8 @@ void main() {
         'protocol_version': '1.0',
       });
 
-      final sessions = await db.db.query('sessions',
-          where: 'device_id = ?', whereArgs: ['dev-2']);
+      final sessions = await db.db
+          .query('sessions', where: 'device_id = ?', whereArgs: ['dev-2']);
       expect(sessions.length, 1);
       expect(sessions.first['session_id'], 'sess-1');
     });
@@ -221,8 +221,8 @@ void main() {
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
 
-      final rows = await db.db.query('devices',
-          where: 'device_id = ?', whereArgs: ['upsert-dev']);
+      final rows = await db.db
+          .query('devices', where: 'device_id = ?', whereArgs: ['upsert-dev']);
       expect(rows.first['last_seen'], later);
       expect(rows.first['display_name'], 'NewName');
     });

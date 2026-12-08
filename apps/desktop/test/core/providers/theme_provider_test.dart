@@ -7,7 +7,8 @@ import 'package:devlens_desktop/core/settings/settings_provider.dart';
 
 void main() {
   group('themeModeProvider', () {
-    Future<ProviderContainer> makeContainer({Map<String, Object> prefs = const {}}) async {
+    Future<ProviderContainer> makeContainer(
+        {Map<String, Object> prefs = const {}}) async {
       SharedPreferences.setMockInitialValues(prefs);
       final sharedPrefs = await SharedPreferences.getInstance();
       final container = ProviderContainer(
@@ -23,7 +24,8 @@ void main() {
     });
 
     test('reads persisted ThemeMode.dark', () async {
-      final container = await makeContainer(prefs: {'settings.themeMode': 'dark'});
+      final container =
+          await makeContainer(prefs: {'settings.themeMode': 'dark'});
       addTearDown(container.dispose);
       expect(container.read(themeModeProvider), ThemeMode.dark);
     });
@@ -33,7 +35,9 @@ void main() {
       addTearDown(container.dispose);
 
       expect(container.read(themeModeProvider), ThemeMode.system);
-      await container.read(settingsProvider.notifier).setThemeMode(ThemeMode.light);
+      await container
+          .read(settingsProvider.notifier)
+          .setThemeMode(ThemeMode.light);
       expect(container.read(themeModeProvider), ThemeMode.light);
     });
 
@@ -42,9 +46,13 @@ void main() {
       addTearDown(container.dispose);
 
       expect(container.read(themeModeProvider), ThemeMode.system);
-      await container.read(settingsProvider.notifier).setThemeMode(ThemeMode.light);
+      await container
+          .read(settingsProvider.notifier)
+          .setThemeMode(ThemeMode.light);
       expect(container.read(themeModeProvider), ThemeMode.light);
-      await container.read(settingsProvider.notifier).setThemeMode(ThemeMode.dark);
+      await container
+          .read(settingsProvider.notifier)
+          .setThemeMode(ThemeMode.dark);
       expect(container.read(themeModeProvider), ThemeMode.dark);
     });
   });

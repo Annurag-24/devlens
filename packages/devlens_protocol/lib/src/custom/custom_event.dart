@@ -22,26 +22,28 @@ class CustomEvent {
   final DateTime timestamp;
 
   Map<String, dynamic> toJson() => {
-    'eventId': eventId,
-    'eventName': eventName,
-    'eventType': eventType,
-    if (category != null) 'category': category,
-    if (description != null) 'description': description,
-    'attributes': attributes,
-    if (correlationId != null) 'correlationId': correlationId,
-    if (sdkVersion != null) 'sdkVersion': sdkVersion,
-    'timestamp': timestamp.toUtc().toIso8601String(),
-  };
+        'eventId': eventId,
+        'eventName': eventName,
+        'eventType': eventType,
+        if (category != null) 'category': category,
+        if (description != null) 'description': description,
+        'attributes': attributes,
+        if (correlationId != null) 'correlationId': correlationId,
+        if (sdkVersion != null) 'sdkVersion': sdkVersion,
+        'timestamp': timestamp.toUtc().toIso8601String(),
+      };
 
   factory CustomEvent.fromJson(Map<String, dynamic> json) => CustomEvent(
-    eventId: json['eventId'] as String,
-    eventName: json['eventName'] as String,
-    eventType: json['eventType'] as String,
-    category: json['category'] as String?,
-    description: json['description'] as String?,
-    attributes: (json['attributes'] as Map<String, dynamic>?)?.cast<String, Object?>() ?? {},
-    correlationId: json['correlationId'] as String?,
-    sdkVersion: json['sdkVersion'] as String?,
-    timestamp: DateTime.parse(json['timestamp'] as String),
-  );
+        eventId: json['eventId'] as String,
+        eventName: json['eventName'] as String,
+        eventType: json['eventType'] as String,
+        category: json['category'] as String?,
+        description: json['description'] as String?,
+        attributes: (json['attributes'] as Map<String, dynamic>?)
+                ?.cast<String, Object?>() ??
+            {},
+        correlationId: json['correlationId'] as String?,
+        sdkVersion: json['sdkVersion'] as String?,
+        timestamp: DateTime.parse(json['timestamp'] as String),
+      );
 }

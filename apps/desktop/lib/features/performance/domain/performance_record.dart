@@ -21,7 +21,8 @@ class FrameBatchRecord {
 
   double get averageFps {
     if (frames.isEmpty) return 0;
-    final avgUs = frames.map((f) => f.totalDurationUs).reduce((a, b) => a + b) / frames.length;
+    final avgUs = frames.map((f) => f.totalDurationUs).reduce((a, b) => a + b) /
+        frames.length;
     return avgUs > 0 ? 1000000 / avgUs : 0;
   }
 }

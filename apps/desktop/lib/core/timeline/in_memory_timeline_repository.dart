@@ -45,17 +45,21 @@ class InMemoryTimelineRepository implements TimelineRepository {
     }
     if (searchQuery != null && searchQuery.isNotEmpty) {
       final q = searchQuery.toLowerCase();
-      result = result
-          .where((e) => e.title.toLowerCase().contains(q) || e.summary.toLowerCase().contains(q));
+      result = result.where((e) =>
+          e.title.toLowerCase().contains(q) ||
+          e.summary.toLowerCase().contains(q));
     }
-    final sorted = result.toList()..sort((a, b) => a.timestamp.compareTo(b.timestamp));
+    final sorted = result.toList()
+      ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
     return sorted.skip(offset).take(limit).toList();
   }
 
   @override
-  Future<List<TimelineEvent>> getByCorrelation(String correlationId, String sessionId) async {
+  Future<List<TimelineEvent>> getByCorrelation(
+      String correlationId, String sessionId) async {
     return _events
-        .where((e) => e.correlationId == correlationId && e.sessionId == sessionId)
+        .where(
+            (e) => e.correlationId == correlationId && e.sessionId == sessionId)
         .toList()
       ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
   }

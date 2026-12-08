@@ -21,7 +21,8 @@ import '../../../core/theme/tokens/typography_tokens.dart';
 import '../../../core/transport/transport_state.dart';
 
 // Tracks the latest DeviceInfoEvent per sessionId
-final _deviceMetadataProvider = StateProvider<Map<String, DeviceInfoEvent>>((ref) => {});
+final _deviceMetadataProvider =
+    StateProvider<Map<String, DeviceInfoEvent>>((ref) => {});
 
 final _selectedSessionIdProvider = StateProvider<String?>((ref) => null);
 
@@ -68,7 +69,8 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
       ref.read(currentPairingTokenProvider.notifier).state = null;
     } else {
       pairing.openPairingWindow();
-      ref.read(currentPairingTokenProvider.notifier).state = pairing.currentToken;
+      ref.read(currentPairingTokenProvider.notifier).state =
+          pairing.currentToken;
     }
   }
 
@@ -83,21 +85,27 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
     final selectedSessionId = ref.watch(_selectedSessionIdProvider);
     final colors = Theme.of(context).extension<DevLensColorExtension>()!;
 
-    final isListening = transportState.whenOrNull(data: (s) => s is TransportListening) ?? false;
-    final isPairingOpen = pairingState.whenOrNull(data: (s) => s == PairingState.open) ?? false;
+    final isListening =
+        transportState.whenOrNull(data: (s) => s is TransportListening) ??
+            false;
+    final isPairingOpen =
+        pairingState.whenOrNull(data: (s) => s == PairingState.open) ?? false;
 
     final sessions = activeSessions.whenOrNull(data: (s) => s) ?? [];
     final filteredSessions = sessions
         .where((s) =>
             _search.isEmpty ||
-            s.deviceInfo.displayName.toLowerCase().contains(_search.toLowerCase()) ||
+            s.deviceInfo.displayName
+                .toLowerCase()
+                .contains(_search.toLowerCase()) ||
             s.appInfo.appName.toLowerCase().contains(_search.toLowerCase()))
         .toList();
 
     final selectedSession = selectedSessionId != null
         ? sessions.where((s) => s.sessionId == selectedSessionId).firstOrNull
         : null;
-    final selectedMetadata = selectedSessionId != null ? deviceMetadata[selectedSessionId] : null;
+    final selectedMetadata =
+        selectedSessionId != null ? deviceMetadata[selectedSessionId] : null;
 
     final toolbar = Row(
       children: [
@@ -124,11 +132,15 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
               color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
-              border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.4)),
+              border: Border.all(
+                  color: const Color(0xFFF59E0B).withValues(alpha: 0.4)),
               borderRadius: BorderRadius.circular(4),
             ),
             child: const Text('DEMO',
-                style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Color(0xFFF59E0B))),
+                style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFFF59E0B))),
           ),
         ],
       ],
@@ -178,24 +190,30 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
 
     final items = showDemo && sessions.isEmpty
         ? DemoData.devices
-            .where(
-                (d) => _search.isEmpty || d['name']!.toLowerCase().contains(_search.toLowerCase()))
+            .where((d) =>
+                _search.isEmpty ||
+                d['name']!.toLowerCase().contains(_search.toLowerCase()))
             .map<Widget>((d) => _demoDeviceItem(context, d, colors))
             .toList()
-        : sessions.map<Widget>((s) => _sessionItem(context, s, selectedSessionId, colors)).toList();
+        : sessions
+            .map<Widget>(
+                (s) => _sessionItem(context, s, selectedSessionId, colors))
+            .toList();
 
     return ListView(children: items);
   }
 
-  Widget _sessionItem(BuildContext context, DebugSession session, String? selectedSessionId,
-      DevLensColorExtension colors) {
+  Widget _sessionItem(BuildContext context, DebugSession session,
+      String? selectedSessionId, DevLensColorExtension colors) {
     final selected = session.sessionId == selectedSessionId;
     return InkWell(
-      onTap: () => ref.read(_selectedSessionIdProvider.notifier).state = session.sessionId,
+      onTap: () => ref.read(_selectedSessionIdProvider.notifier).state =
+          session.sessionId,
       child: Container(
-        padding:
-            const EdgeInsets.symmetric(horizontal: SpacingTokens.md, vertical: SpacingTokens.sm),
-        color: selected ? ColorTokens.accentPrimary.withValues(alpha: 0.08) : null,
+        padding: const EdgeInsets.symmetric(
+            horizontal: SpacingTokens.md, vertical: SpacingTokens.sm),
+        color:
+            selected ? ColorTokens.accentPrimary.withValues(alpha: 0.08) : null,
         child: Row(
           children: [
             Icon(
@@ -209,39 +227,47 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(session.deviceInfo.displayName,
-                      style: TypographyTokens.bodyMedium.copyWith(color: colors.textPrimary)),
+                      style: TypographyTokens.bodyMedium
+                          .copyWith(color: colors.textPrimary)),
                   Text(
                     '${session.appInfo.appName} ${session.appInfo.appVersion}',
-                    style: TypographyTokens.labelSmall.copyWith(color: colors.textSecondary),
+                    style: TypographyTokens.labelSmall
+                        .copyWith(color: colors.textSecondary),
                   ),
                 ],
               ),
             ),
-            const DlStatusDot(status: DlConnectionStatus.connected, showLabel: false),
+            const DlStatusDot(
+                status: DlConnectionStatus.connected, showLabel: false),
           ],
         ),
       ),
     );
   }
 
-  Widget _demoDeviceItem(
-      BuildContext context, Map<String, String> d, DevLensColorExtension colors) {
-    final status =
-        d['status'] == 'connected' ? DlConnectionStatus.connected : DlConnectionStatus.disconnected;
+  Widget _demoDeviceItem(BuildContext context, Map<String, String> d,
+      DevLensColorExtension colors) {
+    final status = d['status'] == 'connected'
+        ? DlConnectionStatus.connected
+        : DlConnectionStatus.disconnected;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.md, vertical: SpacingTokens.sm),
+      padding: const EdgeInsets.symmetric(
+          horizontal: SpacingTokens.md, vertical: SpacingTokens.sm),
       child: Row(
         children: [
-          Icon(_platformIcon(d['platform']!), size: 16, color: _platformColor(d['platform']!)),
+          Icon(_platformIcon(d['platform']!),
+              size: 16, color: _platformColor(d['platform']!)),
           const SizedBox(width: SpacingTokens.sm),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(d['name']!,
-                    style: TypographyTokens.bodyMedium.copyWith(color: colors.textPrimary)),
+                    style: TypographyTokens.bodyMedium
+                        .copyWith(color: colors.textPrimary)),
                 Text(d['app']!,
-                    style: TypographyTokens.labelSmall.copyWith(color: colors.textSecondary)),
+                    style: TypographyTokens.labelSmall
+                        .copyWith(color: colors.textSecondary)),
               ],
             ),
           ),
@@ -290,13 +316,27 @@ class _DeviceDetailPanel extends StatelessWidget {
           ('Model', metadata?.model ?? session.deviceInfo.deviceModel),
           ('Manufacturer', metadata?.manufacturer ?? '—'),
           ('OS Version', metadata?.osVersion ?? session.deviceInfo.osVersion),
-          ('Device Name', metadata?.deviceName ?? session.deviceInfo.displayName),
+          (
+            'Device Name',
+            metadata?.deviceName ?? session.deviceInfo.displayName
+          ),
         ]),
         const SizedBox(height: SpacingTokens.lg),
         _InfoSection(title: 'Screen', rows: [
-          ('Physical', _screenSize(metadata?.physicalScreenWidth, metadata?.physicalScreenHeight)),
-          ('Logical', _screenSize(metadata?.logicalScreenWidth, metadata?.logicalScreenHeight)),
-          ('Pixel Ratio', metadata?.devicePixelRatio?.toStringAsFixed(2) ?? '—'),
+          (
+            'Physical',
+            _screenSize(
+                metadata?.physicalScreenWidth, metadata?.physicalScreenHeight)
+          ),
+          (
+            'Logical',
+            _screenSize(
+                metadata?.logicalScreenWidth, metadata?.logicalScreenHeight)
+          ),
+          (
+            'Pixel Ratio',
+            metadata?.devicePixelRatio?.toStringAsFixed(2) ?? '—'
+          ),
           ('Orientation', metadata?.screenOrientation ?? '—'),
         ]),
         const SizedBox(height: SpacingTokens.lg),
@@ -325,7 +365,8 @@ class _DeviceDetailPanel extends StatelessWidget {
           const SizedBox(height: SpacingTokens.sm),
           Text(
             'Metadata updated ${metadata!.timestamp.toLocal().toString().substring(0, 19)}',
-            style: TypographyTokens.labelSmall.copyWith(color: const Color(0xFF888888)),
+            style: TypographyTokens.labelSmall
+                .copyWith(color: const Color(0xFF888888)),
           ),
         ],
       ],
@@ -351,8 +392,8 @@ class _InfoSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(title,
-            style: TypographyTokens.labelSmall
-                .copyWith(color: ColorTokens.accentPrimary, fontWeight: FontWeight.w600)),
+            style: TypographyTokens.labelSmall.copyWith(
+                color: ColorTokens.accentPrimary, fontWeight: FontWeight.w600)),
         const SizedBox(height: SpacingTokens.xs),
         ...rows.map((row) => Padding(
               padding: const EdgeInsets.symmetric(vertical: 3),
@@ -361,12 +402,14 @@ class _InfoSection extends StatelessWidget {
                   SizedBox(
                     width: 110,
                     child: Text(row.$1,
-                        style: TypographyTokens.bodyMedium.copyWith(color: colors.textSecondary)),
+                        style: TypographyTokens.bodyMedium
+                            .copyWith(color: colors.textSecondary)),
                   ),
                   Expanded(
                     child: Text(
                       row.$2 ?? '—',
-                      style: TypographyTokens.bodyMedium.copyWith(color: colors.textPrimary),
+                      style: TypographyTokens.bodyMedium
+                          .copyWith(color: colors.textPrimary),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -390,26 +433,35 @@ class _ServerToggleButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding:
-            const EdgeInsets.symmetric(horizontal: SpacingTokens.md, vertical: SpacingTokens.xs),
+        padding: const EdgeInsets.symmetric(
+            horizontal: SpacingTokens.md, vertical: SpacingTokens.xs),
         decoration: BoxDecoration(
-          color: isListening ? ColorTokens.accentPrimary.withValues(alpha: 0.1) : colors.surface100,
-          border: Border.all(color: isListening ? ColorTokens.accentPrimary : colors.border),
+          color: isListening
+              ? ColorTokens.accentPrimary.withValues(alpha: 0.1)
+              : colors.surface100,
+          border: Border.all(
+              color: isListening ? ColorTokens.accentPrimary : colors.border),
           borderRadius: BorderRadius.circular(6),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              isListening ? Icons.stop_circle_outlined : Icons.play_circle_outline,
+              isListening
+                  ? Icons.stop_circle_outlined
+                  : Icons.play_circle_outline,
               size: 14,
-              color: isListening ? ColorTokens.accentPrimary : colors.textSecondary,
+              color: isListening
+                  ? ColorTokens.accentPrimary
+                  : colors.textSecondary,
             ),
             const SizedBox(width: SpacingTokens.xs),
             Text(
               isListening ? 'Stop Server' : 'Start Server',
               style: TypographyTokens.bodyMedium.copyWith(
-                color: isListening ? ColorTokens.accentPrimary : colors.textSecondary,
+                color: isListening
+                    ? ColorTokens.accentPrimary
+                    : colors.textSecondary,
               ),
             ),
           ],
@@ -433,8 +485,9 @@ class _PairingButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevLensColorExtension>()!;
-    final displayToken =
-        token != null && token!.length >= 6 ? token!.substring(token!.length - 6) : null;
+    final displayToken = token != null && token!.length >= 6
+        ? token!.substring(token!.length - 6)
+        : null;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -448,7 +501,9 @@ class _PairingButton extends StatelessWidget {
               color: isPairingOpen
                   ? const Color(0xFF10B981).withValues(alpha: 0.1)
                   : colors.surface100,
-              border: Border.all(color: isPairingOpen ? const Color(0xFF10B981) : colors.border),
+              border: Border.all(
+                  color:
+                      isPairingOpen ? const Color(0xFF10B981) : colors.border),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Row(
@@ -456,12 +511,16 @@ class _PairingButton extends StatelessWidget {
               children: [
                 Icon(Icons.link,
                     size: 14,
-                    color: isPairingOpen ? const Color(0xFF10B981) : colors.textSecondary),
+                    color: isPairingOpen
+                        ? const Color(0xFF10B981)
+                        : colors.textSecondary),
                 const SizedBox(width: SpacingTokens.xs),
                 Text(
                   isPairingOpen ? 'Pairing Open' : 'Enable Pairing',
                   style: TypographyTokens.bodyMedium.copyWith(
-                    color: isPairingOpen ? const Color(0xFF10B981) : colors.textSecondary,
+                    color: isPairingOpen
+                        ? const Color(0xFF10B981)
+                        : colors.textSecondary,
                   ),
                 ),
               ],
@@ -475,7 +534,8 @@ class _PairingButton extends StatelessWidget {
               Clipboard.setData(ClipboardData(text: token!));
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                    content: Text('Pairing token copied'), duration: Duration(seconds: 2)),
+                    content: Text('Pairing token copied'),
+                    duration: Duration(seconds: 2)),
               );
             },
             child: Container(
@@ -490,8 +550,9 @@ class _PairingButton extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text('…$displayToken',
-                      style: TypographyTokens.labelSmall
-                          .copyWith(fontFamily: 'monospace', color: colors.textSecondary)),
+                      style: TypographyTokens.labelSmall.copyWith(
+                          fontFamily: 'monospace',
+                          color: colors.textSecondary)),
                   const SizedBox(width: 4),
                   Icon(Icons.copy, size: 10, color: colors.textSecondary),
                 ],

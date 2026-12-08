@@ -32,7 +32,8 @@ class DatabaseEventProcessor {
   Future<void> _handleQuery(EventEnvelope envelope) async {
     try {
       final event = DatabaseQueryEvent.fromJson(envelope.payload);
-      final record = DatabaseQueryRecord.fromEventWithDevice(event, envelope.deviceId);
+      final record =
+          DatabaseQueryRecord.fromEventWithDevice(event, envelope.deviceId);
       await _repository.insertQuery(record);
       await _timelineProcessor.onDatabaseQuery(record);
     } catch (e) {

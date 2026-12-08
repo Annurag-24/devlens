@@ -56,23 +56,27 @@ class _SetupPanel extends StatelessWidget {
                   color: ColorTokens.accentPrimary,
                   borderRadius: BorderRadius.circular(7),
                 ),
-                child: const Icon(Icons.search_rounded, color: Colors.white, size: 18),
+                child: const Icon(Icons.search_rounded,
+                    color: Colors.white, size: 18),
               ),
               const SizedBox(width: SpacingTokens.md),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('DevLens',
-                      style: TypographyTokens.titleMedium.copyWith(color: colors.textPrimary)),
+                      style: TypographyTokens.titleMedium
+                          .copyWith(color: colors.textPrimary)),
                   Text('Mobile app inspection platform',
-                      style: TypographyTokens.bodySmall.copyWith(color: colors.textSecondary)),
+                      style: TypographyTokens.bodySmall
+                          .copyWith(color: colors.textSecondary)),
                 ],
               ),
             ],
           ),
           const SizedBox(height: SpacingTokens.xl),
           Text('Connect a platform',
-              style: TypographyTokens.titleSmall.copyWith(color: colors.textPrimary)),
+              style: TypographyTokens.titleSmall
+                  .copyWith(color: colors.textPrimary)),
           const SizedBox(height: SpacingTokens.md),
           const _PlatformCard(
             icon: Icons.flutter_dash,
@@ -85,14 +89,16 @@ class _SetupPanel extends StatelessWidget {
           const _PlatformCard(
             icon: Icons.phone_iphone,
             name: 'iOS (Swift)',
-            description: 'Integrate the DevLens Swift SDK via Swift Package Manager.',
+            description:
+                'Integrate the DevLens Swift SDK via Swift Package Manager.',
             color: Color(0xFF999999),
           ),
           const SizedBox(height: SpacingTokens.sm),
           const _PlatformCard(
             icon: Icons.android,
             name: 'Android (Kotlin)',
-            description: 'Add the DevLens Kotlin SDK dependency to your build.gradle.',
+            description:
+                'Add the DevLens Kotlin SDK dependency to your build.gradle.',
             color: Color(0xFF3DDC84),
           ),
           const SizedBox(height: SpacingTokens.xl),
@@ -104,7 +110,8 @@ class _SetupPanel extends StatelessWidget {
           const SizedBox(height: SpacingTokens.xl),
           Text(
             '${AppConfig.appName} v${AppConfig.version}  •  Protocol ${AppConfig.protocolVersion}',
-            style: TypographyTokens.labelSmall.copyWith(color: colors.textTertiary),
+            style: TypographyTokens.labelSmall
+                .copyWith(color: colors.textTertiary),
           ),
         ],
       ),
@@ -143,10 +150,13 @@ class _PlatformCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name, style: TypographyTokens.titleSmall.copyWith(color: colors.textPrimary)),
+                Text(name,
+                    style: TypographyTokens.titleSmall
+                        .copyWith(color: colors.textPrimary)),
                 const SizedBox(height: 2),
                 Text(description,
-                    style: TypographyTokens.bodySmall.copyWith(color: colors.textSecondary)),
+                    style: TypographyTokens.bodySmall
+                        .copyWith(color: colors.textSecondary)),
               ],
             ),
           ),
@@ -170,13 +180,15 @@ class _RecentSessionsPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Recent Sessions',
-              style: TypographyTokens.titleSmall.copyWith(color: colors.textPrimary)),
+              style: TypographyTokens.titleSmall
+                  .copyWith(color: colors.textPrimary)),
           const SizedBox(height: SpacingTokens.lg),
           const Expanded(
             child: DlEmptyState(
               icon: Icons.folder_open_outlined,
               title: 'No sessions yet',
-              description: 'Past sessions will appear here after your first connection.',
+              description:
+                  'Past sessions will appear here after your first connection.',
             ),
           ),
         ],

@@ -53,12 +53,15 @@ class _DlSearchFieldState extends State<DlSearchField> {
         style: TypographyTokens.bodyMedium.copyWith(color: colors.textPrimary),
         decoration: InputDecoration(
           hintText: widget.hint,
-          hintStyle: TypographyTokens.bodyMedium.copyWith(color: colors.textTertiary),
+          hintStyle:
+              TypographyTokens.bodyMedium.copyWith(color: colors.textTertiary),
           prefixIcon: Padding(
             padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.sm),
-            child: Icon(Icons.search, size: IconTokens.sm, color: colors.textTertiary),
+            child: Icon(Icons.search,
+                size: IconTokens.sm, color: colors.textTertiary),
           ),
-          prefixIconConstraints: const BoxConstraints(minWidth: 32, minHeight: 28),
+          prefixIconConstraints:
+              const BoxConstraints(minWidth: 32, minHeight: 28),
           suffixIcon: _hasText
               ? GestureDetector(
                   onTap: () {
@@ -66,12 +69,15 @@ class _DlSearchFieldState extends State<DlSearchField> {
                     widget.onChanged?.call('');
                   },
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.xs),
-                    child: Icon(Icons.close, size: IconTokens.sm, color: colors.textTertiary),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: SpacingTokens.xs),
+                    child: Icon(Icons.close,
+                        size: IconTokens.sm, color: colors.textTertiary),
                   ),
                 )
               : null,
-          suffixIconConstraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+          suffixIconConstraints:
+              const BoxConstraints(minWidth: 28, minHeight: 28),
           contentPadding: const EdgeInsets.symmetric(vertical: 0),
           filled: true,
           fillColor: colors.surface100,
@@ -85,7 +91,8 @@ class _DlSearchFieldState extends State<DlSearchField> {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(BorderTokens.radiusSm),
-            borderSide: BorderSide(color: ColorTokens.accentPrimary, width: BorderTokens.thin),
+            borderSide: BorderSide(
+                color: ColorTokens.accentPrimary, width: BorderTokens.thin),
           ),
           isDense: true,
         ),

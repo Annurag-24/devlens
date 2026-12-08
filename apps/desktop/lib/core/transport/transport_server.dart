@@ -48,7 +48,8 @@ class DevLensTransportServer {
     }
 
     _setState(const TransportStarting());
-    _log.info('Transport server starting on ${_config.bindAddress}:${_config.port}');
+    _log.info(
+        'Transport server starting on ${_config.bindAddress}:${_config.port}');
 
     try {
       final handler = webSocketHandler(
@@ -56,7 +57,8 @@ class DevLensTransportServer {
           final clientId = _uuid.v4();
           _clients[clientId] = ws;
           _log.info('Client connected: $clientId');
-          _eventController.add(ClientConnected(clientId: clientId, connectedAt: DateTime.now()));
+          _eventController.add(
+              ClientConnected(clientId: clientId, connectedAt: DateTime.now()));
 
           ws.stream.listen(
             (data) {
@@ -72,7 +74,8 @@ class DevLensTransportServer {
             onError: (Object err) {
               _clients.remove(clientId);
               _log.warning('Client error $clientId: $err');
-              _eventController.add(ClientError(clientId: clientId, error: err.toString()));
+              _eventController
+                  .add(ClientError(clientId: clientId, error: err.toString()));
             },
             cancelOnError: true,
           );
@@ -102,7 +105,8 @@ class DevLensTransportServer {
 
       final addr = '${_config.bindAddress}:${_config.port}';
       _log.info('Transport server listening on $addr');
-      _setState(TransportListening(address: _config.bindAddress, port: _config.port));
+      _setState(
+          TransportListening(address: _config.bindAddress, port: _config.port));
     } catch (e) {
       _log.severe('Transport server failed to start: $e');
       _setState(TransportError(message: e.toString()));
@@ -130,7 +134,8 @@ class DevLensTransportServer {
   void _handleMessage(String clientId, String rawMessage) {
     if (rawMessage.length > _config.maxPayloadBytes) {
       _log.warning('Message from $clientId exceeds size limit — dropping');
-      _eventController.add(ClientError(clientId: clientId, error: 'Payload too large'));
+      _eventController
+          .add(ClientError(clientId: clientId, error: 'Payload too large'));
       return;
     }
 
@@ -139,7 +144,8 @@ class DevLensTransportServer {
       json = jsonDecode(rawMessage) as Map<String, dynamic>;
     } catch (e) {
       _log.warning('Malformed JSON from $clientId — dropping');
-      _eventController.add(ClientError(clientId: clientId, error: 'Malformed JSON'));
+      _eventController
+          .add(ClientError(clientId: clientId, error: 'Malformed JSON'));
       return;
     }
 
@@ -165,11 +171,13 @@ class DevLensTransportServer {
       );
     } catch (e) {
       _log.warning('Malformed MessageEnvelope from $clientId — dropping');
-      _eventController.add(ClientError(clientId: clientId, error: 'Malformed JSON'));
+      _eventController
+          .add(ClientError(clientId: clientId, error: 'Malformed JSON'));
       return;
     }
 
-    _eventController.add(ClientMessageReceived(clientId: clientId, envelope: envelope));
+    _eventController
+        .add(ClientMessageReceived(clientId: clientId, envelope: envelope));
   }
 
   Future<void> dispose() async {

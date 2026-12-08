@@ -40,15 +40,24 @@ void main() {
 
     test('filters by eventType', () async {
       await repo.insertEvent(
-        CustomEvent(eventId: 'e1', eventName: 'track_evt', eventType: 'track', timestamp: _fixedTs),
+        CustomEvent(
+            eventId: 'e1',
+            eventName: 'track_evt',
+            eventType: 'track',
+            timestamp: _fixedTs),
         'sess-1',
       );
       await repo.insertEvent(
-        CustomEvent(eventId: 'e2', eventName: 'breadcrumb_evt', eventType: 'breadcrumb', timestamp: _fixedTs),
+        CustomEvent(
+            eventId: 'e2',
+            eventName: 'breadcrumb_evt',
+            eventType: 'breadcrumb',
+            timestamp: _fixedTs),
         'sess-1',
       );
 
-      final tracks = await repo.getEvents(sessionId: 'sess-1', eventType: 'track');
+      final tracks =
+          await repo.getEvents(sessionId: 'sess-1', eventType: 'track');
       expect(tracks.length, 1);
       expect(tracks.first.eventType, 'track');
     });
@@ -69,11 +78,19 @@ void main() {
 
     test('deleteBySession removes only that session', () async {
       await repo.insertEvent(
-        CustomEvent(eventId: 'e1', eventName: 'evt1', eventType: 'track', timestamp: _fixedTs),
+        CustomEvent(
+            eventId: 'e1',
+            eventName: 'evt1',
+            eventType: 'track',
+            timestamp: _fixedTs),
         'sess-A',
       );
       await repo.insertEvent(
-        CustomEvent(eventId: 'e2', eventName: 'evt2', eventType: 'track', timestamp: _fixedTs),
+        CustomEvent(
+            eventId: 'e2',
+            eventName: 'evt2',
+            eventType: 'track',
+            timestamp: _fixedTs),
         'sess-B',
       );
 

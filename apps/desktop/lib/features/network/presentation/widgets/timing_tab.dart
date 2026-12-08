@@ -23,7 +23,8 @@ class TimingTab extends StatelessWidget {
           _row(colors, 'Request sent', _fmt(record.requestTimestamp)),
           if (record.responseTimestamp != null)
             _row(colors, 'Response received', _fmt(record.responseTimestamp!)),
-          if (record.durationMs != null) _row(colors, 'Total duration', '${record.durationMs}ms'),
+          if (record.durationMs != null)
+            _row(colors, 'Total duration', '${record.durationMs}ms'),
           if (record.durationMs != null) ...[
             const SizedBox(height: SpacingTokens.md),
             _DurationBar(durationMs: record.durationMs!),
@@ -45,10 +46,13 @@ class TimingTab extends StatelessWidget {
         children: [
           SizedBox(
             width: 160,
-            child:
-                Text(key, style: TypographyTokens.bodySmall.copyWith(color: colors.textSecondary)),
+            child: Text(key,
+                style: TypographyTokens.bodySmall
+                    .copyWith(color: colors.textSecondary)),
           ),
-          Text(value, style: TypographyTokens.bodySmall.copyWith(fontFamily: 'monospace')),
+          Text(value,
+              style:
+                  TypographyTokens.bodySmall.copyWith(fontFamily: 'monospace')),
         ],
       ),
     );
@@ -74,10 +78,12 @@ class _DurationBar extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('${durationMs}ms',
-            style: TypographyTokens.labelSmall.copyWith(color: colors.textSecondary)),
+            style: TypographyTokens.labelSmall
+                .copyWith(color: colors.textSecondary)),
         const SizedBox(height: 4),
         LayoutBuilder(builder: (context, constraints) {
-          final barWidth = (durationMs / 2000).clamp(0.03, 1.0) * constraints.maxWidth;
+          final barWidth =
+              (durationMs / 2000).clamp(0.03, 1.0) * constraints.maxWidth;
           return Stack(
             children: [
               Container(

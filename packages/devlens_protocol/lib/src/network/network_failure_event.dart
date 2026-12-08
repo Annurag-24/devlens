@@ -33,7 +33,8 @@ class NetworkFailureEvent {
   factory NetworkFailureEvent.fromJson(Map<String, dynamic> json) {
     return NetworkFailureEvent(
       requestId: json['requestId'] as String,
-      failureType: NetworkFailureType.fromString(json['failureType'] as String? ?? ''),
+      failureType:
+          NetworkFailureType.fromString(json['failureType'] as String? ?? ''),
       errorMessage: json['errorMessage'] as String,
       failureTimestamp: DateTime.parse(json['failureTimestamp'] as String),
       durationMs: json['durationMs'] as int?,

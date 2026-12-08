@@ -1,0 +1,181 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Pre-release Validation
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - uses: dart-lang/setup-dart@d6a63dab3335f427404425de3356a7b060dda209 # v1
+        with:
+          sdk: '3.13.7'
+
+      - name: Validate protocol
+        working-directory: packages/devlens_protocol
+        run: |
+          dart pub get
+          dart analyze --fatal-infos
+          dart test
+
+      - uses: subosito/flutter-action@44ac965b96f18d999802d4b807e3256d5a3f9fa1 # v2.16.0
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+
+      - name: Validate desktop
+        working-directory: apps/desktop
+        run: |
+          flutter pub get
+          flutter analyze --fatal-infos
+          flutter test --reporter=compact
+
+  build_macos_release:
+    name: Build macOS Release
+    runs-on: macos-latest
+    needs: validate
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - uses: subosito/flutter-action@44ac965b96f18d999802d4b807e3256d5a3f9fa1 # v2.16.0
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        working-directory: apps/desktop
+        run: flutter pub get
+
+      - name: Build macOS release
+        working-directory: apps/desktop
+        run: flutter build macos --release
+
+      - name: Archive macOS app
+        run: |
+          cd apps/desktop/build/macos/Build/Products/Release
+          zip -r DevLens-macos-${{ github.ref_name }}.zip DevLens.app
+
+      - name: Generate checksum
+        run: |
+          cd apps/desktop/build/macos/Build/Products/Release
+          shasum -a 256 DevLens-macos-${{ github.ref_name }}.zip \
+            > DevLens-macos-${{ github.ref_name }}.zip.sha256
+          cat DevLens-macos-${{ github.ref_name }}.zip.sha256
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fca4c35e18fc5cfb0d4c # v4.6.0
+        with:
+          name: DevLens-macos-${{ github.ref_name }}
+          path: |
+            apps/desktop/build/macos/Build/Products/Release/DevLens-macos-${{ github.ref_name }}.zip
+            apps/desktop/build/macos/Build/Products/Release/DevLens-macos-${{ github.ref_name }}.zip.sha256
+          retention-days: 30
+
+  sign_and_distribute:
+    name: Sign, Notarize & Package
+    runs-on: macos-latest
+    needs: build_macos_release
+    # Only runs when signing secrets are configured — skipped for unsigned dev releases
+    if: >
+      github.event_name == 'push' &&
+      vars.DEVLENS_SIGNING_ENABLED == 'true'
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - uses: subosito/flutter-action@44ac965b96f18d999802d4b807e3256d5a3f9fa1 # v2.16.0
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+
+      - name: Import signing certificate
+        env:
+          SIGNING_CERTIFICATE_BASE64: ${{ secrets.DEVLENS_SIGNING_CERTIFICATE }}
+          SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.DEVLENS_SIGNING_CERTIFICATE_PASSWORD }}
+          KEYCHAIN_PASSWORD: ${{ secrets.DEVLENS_KEYCHAIN_PASSWORD }}
+        run: |
+          KEYCHAIN_PATH="$RUNNER_TEMP/devlens-signing.keychain-db"
+          security create-keychain -p "${KEYCHAIN_PASSWORD}" "${KEYCHAIN_PATH}"
+          security set-keychain-settings -lut 21600 "${KEYCHAIN_PATH}"
+          security unlock-keychain -p "${KEYCHAIN_PASSWORD}" "${KEYCHAIN_PATH}"
+          CERT_PATH="$RUNNER_TEMP/signing_cert.p12"
+          echo "${SIGNING_CERTIFICATE_BASE64}" | base64 --decode -o "${CERT_PATH}"
+          security import "${CERT_PATH}" \
+            -k "${KEYCHAIN_PATH}" \
+            -P "${SIGNING_CERTIFICATE_PASSWORD}" \
+            -T /usr/bin/codesign
+          security set-key-partition-list \
+            -S apple-tool:,apple: \
+            -s -k "${KEYCHAIN_PASSWORD}" "${KEYCHAIN_PATH}"
+          security list-keychain -d user -s "${KEYCHAIN_PATH}"
+
+      - name: Build macOS release
+        working-directory: apps/desktop
+        run: |
+          flutter pub get
+          flutter build macos --release
+
+      - name: Sign and notarize
+        env:
+          DEVLENS_SIGNING_IDENTITY: ${{ secrets.DEVLENS_SIGNING_IDENTITY }}
+          DEVLENS_APPLE_ID: ${{ secrets.DEVLENS_APPLE_ID }}
+          DEVLENS_APPLE_TEAM_ID: ${{ secrets.DEVLENS_APPLE_TEAM_ID }}
+          DEVLENS_NOTARIZE_PASSWORD: ${{ secrets.DEVLENS_NOTARIZE_PASSWORD }}
+          VERSION: ${{ github.ref_name }}
+        run: bash scripts/sign_and_notarize.sh
+
+      - name: Upload signed DMG
+        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fca4c35e18fc5cfb0d4c # v4.6.0
+        with:
+          name: DevLens-${{ github.ref_name }}-macos-signed
+          path: |
+            DevLens-${{ github.ref_name }}-macos.dmg
+            DevLens-${{ github.ref_name }}-macos.dmg.sha256
+          retention-days: 90
+
+  create_release:
+    name: Create GitHub Release
+    runs-on: ubuntu-latest
+    needs: build_macos_release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Download macOS artifact
+        uses: actions/download-artifact@cbed621e49e4c01b044d60f6c80ea4ed6328b281 # v4.1.8
+        with:
+          name: DevLens-macos-${{ github.ref_name }}
+
+      - name: Extract version from tag
+        id: version
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Extract CHANGELOG entry
+        id: changelog
+        run: |
+          version="${{ steps.version.outputs.version }}"
+          entry=$(awk "/^## \[$version\]/{flag=1; next} /^## \[/{flag=0} flag" CHANGELOG.md)
+          printf 'notes<<EOF\n%s\nEOF\n' "$entry" >> "$GITHUB_OUTPUT"
+
+      - name: Create release
+        uses: softprops/action-gh-release@e7a8f85e1c67a31e6ed99a94b41bd0b71bbee6b8 # v2.1.0
+        with:
+          name: DevLens ${{ github.ref_name }}
+          body: ${{ steps.changelog.outputs.notes }}
+          draft: true
+          files: |
+            DevLens-macos-${{ github.ref_name }}.zip
+            DevLens-macos-${{ github.ref_name }}.zip.sha256

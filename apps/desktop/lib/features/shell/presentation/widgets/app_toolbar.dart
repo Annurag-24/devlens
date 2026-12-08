@@ -6,6 +6,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/design_system/components/dl_status_dot.dart';
 import '../../../../core/design_system/tokens/icon_tokens.dart';
 import '../../../../core/providers/theme_provider.dart';
+import '../../../../core/settings/settings_provider.dart';
 
 class AppToolbar extends ConsumerWidget {
   const AppToolbar({super.key});
@@ -30,8 +31,7 @@ class AppToolbar extends ConsumerWidget {
           const SizedBox(width: SpacingTokens.md),
           _Divider(colors: colors),
           const SizedBox(width: SpacingTokens.md),
-          const DlStatusDot(
-              status: DlConnectionStatus.disconnected, showLabel: true),
+          const DlStatusDot(status: DlConnectionStatus.disconnected, showLabel: true),
           const Spacer(),
           _ToolbarAction(
             icon: Icons.search,
@@ -60,8 +60,7 @@ class _Divider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-        height: 16, child: VerticalDivider(width: 1, color: colors.border));
+    return SizedBox(height: 16, child: VerticalDivider(width: 1, color: colors.border));
   }
 }
 
@@ -74,13 +73,11 @@ class _AppSelector extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.apps_outlined,
-            size: IconTokens.sm, color: colors.textTertiary),
+        Icon(Icons.apps_outlined, size: IconTokens.sm, color: colors.textTertiary),
         const SizedBox(width: SpacingTokens.xs),
         Text(
           'No App Connected',
-          style:
-              TypographyTokens.bodyMedium.copyWith(color: colors.textTertiary),
+          style: TypographyTokens.bodyMedium.copyWith(color: colors.textTertiary),
         ),
         const SizedBox(width: SpacingTokens.xs),
         Icon(Icons.keyboard_arrow_down, size: 12, color: colors.textTertiary),
@@ -98,13 +95,11 @@ class _DeviceSelector extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.phone_android_outlined,
-            size: IconTokens.sm, color: colors.textTertiary),
+        Icon(Icons.phone_android_outlined, size: IconTokens.sm, color: colors.textTertiary),
         const SizedBox(width: SpacingTokens.xs),
         Text(
           'No Device',
-          style:
-              TypographyTokens.bodyMedium.copyWith(color: colors.textTertiary),
+          style: TypographyTokens.bodyMedium.copyWith(color: colors.textTertiary),
         ),
         const SizedBox(width: SpacingTokens.xs),
         Icon(Icons.keyboard_arrow_down, size: 12, color: colors.textTertiary),
@@ -147,13 +142,10 @@ class _ToolbarActionState extends State<_ToolbarAction> {
             width: 26,
             height: 26,
             decoration: BoxDecoration(
-              color: _hovered
-                  ? Colors.black.withValues(alpha: 0.06)
-                  : Colors.transparent,
+              color: _hovered ? Colors.black.withValues(alpha: 0.06) : Colors.transparent,
               borderRadius: BorderRadius.circular(4),
             ),
-            child: Icon(widget.icon,
-                size: IconTokens.sm, color: widget.colors.textSecondary),
+            child: Icon(widget.icon, size: IconTokens.sm, color: widget.colors.textSecondary),
           ),
         ),
       ),
@@ -184,7 +176,7 @@ class _ThemeToggle extends StatelessWidget {
           ThemeMode.light => ThemeMode.dark,
           ThemeMode.dark => ThemeMode.system,
         };
-        ref.read(themeModeProvider.notifier).state = next;
+        ref.read(settingsProvider.notifier).setThemeMode(next);
       },
     );
   }

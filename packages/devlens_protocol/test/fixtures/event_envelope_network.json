@@ -1,0 +1,28 @@
+{
+  "protocolVersion": "1.0.0",
+  "sessionId": "sess-test-001",
+  "deviceId": "device-test-001",
+  "eventId": "evt-net-001",
+  "module": "network",
+  "eventType": "network.request.started",
+  "timestamp": "2024-01-01T12:00:00.000Z",
+  "payload": {
+    "requestId": "req-001",
+    "method": "GET",
+    "url": "https://api.example.com/users",
+    "scheme": "https",
+    "host": "api.example.com",
+    "port": 443,
+    "path": "/users",
+    "queryParameters": {},
+    "requestHeaders": {
+      "accept": "application/json"
+    },
+    "requestBodyTruncated": false,
+    "requestTimestamp": "2024-01-01T12:00:00.000Z",
+    "captureAdapter": "okhttp",
+    "sdkVersion": "0.1.0",
+    "platform": "android",
+    "appVersion": "1.0.0"
+  }
+}

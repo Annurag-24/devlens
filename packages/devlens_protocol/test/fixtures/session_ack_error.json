@@ -1,0 +1,12 @@
+{
+  "type": "session.ack",
+  "payload": {
+    "result": "rejected",
+    "desktopInstanceId": "desktop-test-001",
+    "negotiatedProtocolVersion": "1.0.0",
+    "acceptedCapabilities": [],
+    "serverTimestamp": "2024-01-01T12:00:00.000Z",
+    "errorCode": "INVALID_PAIRING_TOKEN",
+    "errorMessage": "Pairing rejected"
+  }
+}

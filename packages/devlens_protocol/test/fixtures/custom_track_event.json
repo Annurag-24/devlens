@@ -1,0 +1,24 @@
+{
+  "protocolVersion": "1.0.0",
+  "sessionId": "sess-fixture-001",
+  "deviceId": "dev-fixture-001",
+  "eventId": "evt-custom-track-001",
+  "module": "custom",
+  "eventType": "custom.track",
+  "timestamp": "2024-01-15T10:30:00.000Z",
+  "payload": {
+    "eventId": "evt-custom-track-001",
+    "eventName": "checkout_started",
+    "eventType": "track",
+    "category": "commerce",
+    "description": "User initiated checkout flow",
+    "attributes": {
+      "cart_total": 99.99,
+      "item_count": 3,
+      "currency": "USD"
+    },
+    "correlationId": "corr-checkout-001",
+    "sdkVersion": "0.1.0",
+    "timestamp": "2024-01-15T10:30:00.000Z"
+  }
+}

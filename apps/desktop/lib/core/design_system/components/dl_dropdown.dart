@@ -27,8 +27,7 @@ class DlDropdown<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevLensColorExtension>()!;
-    final selectedLabel =
-        items.where((i) => i.value == value).map((i) => i.label).firstOrNull;
+    final selectedLabel = items.where((i) => i.value == value).map((i) => i.label).firstOrNull;
 
     return PopupMenuButton<T>(
       onSelected: onChanged,
@@ -42,8 +41,7 @@ class DlDropdown<T> extends StatelessWidget {
                 item.label,
                 style: TypographyTokens.bodyMedium.copyWith(
                   color: colors.textPrimary,
-                  fontWeight:
-                      item.value == value ? FontWeight.w500 : FontWeight.w400,
+                  fontWeight: item.value == value ? FontWeight.w500 : FontWeight.w400,
                 ),
               ),
             ),
@@ -63,14 +61,11 @@ class DlDropdown<T> extends StatelessWidget {
             Text(
               selectedLabel ?? hint ?? 'Select…',
               style: TypographyTokens.bodyMedium.copyWith(
-                color: selectedLabel != null
-                    ? colors.textPrimary
-                    : colors.textTertiary,
+                color: selectedLabel != null ? colors.textPrimary : colors.textTertiary,
               ),
             ),
             const SizedBox(width: SpacingTokens.xs),
-            Icon(Icons.keyboard_arrow_down,
-                size: 14, color: colors.textSecondary),
+            Icon(Icons.keyboard_arrow_down, size: 14, color: colors.textSecondary),
           ],
         ),
       ),

@@ -10,8 +10,7 @@ class DlConnectionBanner extends StatelessWidget {
   const DlConnectionBanner({
     super.key,
     this.message = 'No device connected',
-    this.detail =
-        'Integrate the DevLens SDK into your app and launch it to begin inspection.',
+    this.detail = 'Integrate the DevLens SDK into your app and launch it to begin inspection.',
   });
 
   final String message;
@@ -25,13 +24,11 @@ class DlConnectionBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: ColorTokens.accentWarning.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(BorderTokens.radiusMd),
-        border: Border.all(
-            color: ColorTokens.accentWarning.withValues(alpha: 0.25)),
+        border: Border.all(color: ColorTokens.accentWarning.withValues(alpha: 0.25)),
       ),
       child: Row(
         children: [
-          Icon(Icons.info_outline,
-              size: IconTokens.md, color: ColorTokens.accentWarning),
+          Icon(Icons.info_outline, size: IconTokens.md, color: ColorTokens.accentWarning),
           const SizedBox(width: SpacingTokens.sm),
           Expanded(
             child: Column(
@@ -47,8 +44,7 @@ class DlConnectionBanner extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   detail,
-                  style: TypographyTokens.bodySmall
-                      .copyWith(color: colors.textSecondary),
+                  style: TypographyTokens.bodySmall.copyWith(color: colors.textSecondary),
                 ),
               ],
             ),

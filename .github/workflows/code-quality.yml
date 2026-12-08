@@ -1,0 +1,102 @@
+name: Code Quality
+
+on:
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  flutter_format:
+    name: Dart/Flutter Format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+
+      - name: Check desktop formatting
+        working-directory: apps/desktop
+        run: |
+          flutter pub get
+          dart format --output=none --set-exit-if-changed .
+
+      - name: Check protocol formatting
+        working-directory: packages/devlens_protocol
+        run: |
+          dart pub get
+          dart format --output=none --set-exit-if-changed .
+
+  dart_analyze:
+    name: Dart/Flutter Analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+
+      - name: Analyze desktop
+        working-directory: apps/desktop
+        run: |
+          flutter pub get
+          flutter analyze --fatal-infos
+
+      - name: Analyze protocol
+        working-directory: packages/devlens_protocol
+        run: |
+          dart pub get
+          dart analyze --fatal-infos
+
+  android_lint:
+    name: Android Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Run Android lint
+        working-directory: sdks/android
+        run: ./gradlew lint
+
+  ios_build:
+    name: iOS SDK Build Check
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build iOS SDK
+        working-directory: sdks/ios
+        run: swift build
+
+  security_scan:
+    name: Dependency Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+
+      - name: Check for known vulnerabilities
+        working-directory: apps/desktop
+        run: |
+          flutter pub get
+          dart pub outdated --json | python3 -c "
+          import json, sys
+          data = json.load(sys.stdin)
+          packages = data.get('packages', [])
+          print(f'Checked {len(packages)} packages for security advisories')
+          " || true

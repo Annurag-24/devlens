@@ -5,7 +5,8 @@ enum EventModule {
   performance,
   device,
   session,
-  system;
+  system,
+  custom;
 
   static EventModule fromString(String value) {
     return EventModule.values.firstWhere(

@@ -1,121 +1,101 @@
 import 'package:flutter/material.dart';
-import '../../../../core/design_system/components/dl_tabs.dart';
+
 import '../../../../core/design_system/components/dl_badge.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/tokens/color_tokens.dart';
 import '../../../../core/theme/tokens/spacing_tokens.dart';
 import '../../../../core/theme/tokens/typography_tokens.dart';
-import '../../../../core/theme/app_theme.dart';
+import '../../domain/network_record.dart';
+import 'body_tab.dart';
+import 'headers_tab.dart';
+import 'overview_tab.dart';
+import 'timing_tab.dart';
 
-class RequestDetailPanel extends StatefulWidget {
-  const RequestDetailPanel({super.key, required this.request});
+class RequestDetailPanel extends StatelessWidget {
+  const RequestDetailPanel({super.key, required this.record});
 
-  final Map<String, dynamic> request;
-
-  @override
-  State<RequestDetailPanel> createState() => _RequestDetailPanelState();
-}
-
-class _RequestDetailPanelState extends State<RequestDetailPanel> {
-  int _tabIndex = 0;
-  final _tabs = const ['Overview', 'Headers', 'Request', 'Response', 'Timing'];
+  final NetworkRecord record;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevLensColorExtension>()!;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.md),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: colors.border)),
-          ),
-          child: DlTabBar(
-            tabs: _tabs,
-            selectedIndex: _tabIndex,
-            onTabSelected: (i) => setState(() => _tabIndex = i),
-          ),
-        ),
-        Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(SpacingTokens.lg),
-            child: _tabContent(colors),
-          ),
-        ),
-      ],
-    );
-  }
 
-  Widget _tabContent(DevLensColorExtension colors) {
-    switch (_tabIndex) {
-      case 0:
-        return _OverviewTab(request: widget.request, colors: colors);
-      default:
-        return Center(
-          child: Text(
-            '${_tabs[_tabIndex]} — no data captured',
-            style: TypographyTokens.bodyMedium
-                .copyWith(color: colors.textTertiary),
+    return DefaultTabController(
+      length: 5,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _PanelHeader(record: record),
+          TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            indicatorColor: ColorTokens.accentPrimary,
+            labelColor: colors.textPrimary,
+            unselectedLabelColor: colors.textSecondary,
+            labelStyle: TypographyTokens.labelSmall,
+            tabs: const [
+              Tab(text: 'Overview'),
+              Tab(text: 'Headers'),
+              Tab(text: 'Request'),
+              Tab(text: 'Response'),
+              Tab(text: 'Timing'),
+            ],
           ),
-        );
-    }
-  }
-}
-
-class _OverviewTab extends StatelessWidget {
-  const _OverviewTab({required this.request, required this.colors});
-
-  final Map<String, dynamic> request;
-  final DevLensColorExtension colors;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(children: [
-          DlMethodBadge(method: request['method'] as String),
-          const SizedBox(width: SpacingTokens.sm),
-          DlStatusBadge(status: request['status'] as int),
-        ]),
-        const SizedBox(height: SpacingTokens.sm),
-        Text(
-          request['path'] as String,
-          style: TypographyTokens.bodyMediumMono
-              .copyWith(color: colors.textPrimary),
-        ),
-        const SizedBox(height: SpacingTokens.lg),
-        _Row(
-            label: 'Duration',
-            value: request['duration'] as String,
-            colors: colors),
-        _Row(label: 'Size', value: request['size'] as String, colors: colors),
-        _Row(label: 'Time', value: request['time'] as String, colors: colors),
-      ],
+          Expanded(
+            child: TabBarView(
+              children: [
+                OverviewTab(record: record),
+                HeadersTab(record: record),
+                BodyTab(
+                  label: 'request',
+                  body: record.requestBody,
+                  truncated: record.requestBodyTruncated,
+                  bodySize: record.requestBodySize,
+                ),
+                BodyTab(
+                  label: 'response',
+                  body: record.responseBody,
+                  truncated: record.responseBodyTruncated,
+                  bodySize: record.responseBodySize,
+                ),
+                TimingTab(record: record),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
-class _Row extends StatelessWidget {
-  const _Row({required this.label, required this.value, required this.colors});
-  final String label;
-  final String value;
-  final DevLensColorExtension colors;
+class _PanelHeader extends StatelessWidget {
+  const _PanelHeader({required this.record});
+
+  final NetworkRecord record;
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<DevLensColorExtension>()!;
+
     return Padding(
-      padding: const EdgeInsets.only(bottom: SpacingTokens.xs),
-      child: Row(children: [
-        SizedBox(
-          width: 80,
-          child: Text(label,
-              style: TypographyTokens.bodySmall
-                  .copyWith(color: colors.textTertiary)),
-        ),
-        Text(value,
-            style: TypographyTokens.bodyMediumMono
-                .copyWith(color: colors.textPrimary)),
-      ]),
+      padding: const EdgeInsets.fromLTRB(SpacingTokens.md, SpacingTokens.sm, SpacingTokens.md, 0),
+      child: Row(
+        children: [
+          DlMethodBadge(method: record.method),
+          const SizedBox(width: SpacingTokens.xs),
+          Expanded(
+            child: Text(
+              record.path.isEmpty ? '/' : record.path,
+              style: TypographyTokens.bodySmall.copyWith(color: colors.textPrimary),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          if (record.statusCode != null) ...[
+            const SizedBox(width: SpacingTokens.xs),
+            DlStatusBadge(status: record.statusCode!),
+          ],
+        ],
+      ),
     );
   }
 }

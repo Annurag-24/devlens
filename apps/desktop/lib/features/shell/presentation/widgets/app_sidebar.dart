@@ -18,9 +18,7 @@ class AppSidebar extends ConsumerWidget {
     final collapsed = ref.watch(_sidebarCollapsedProvider);
     final colors = Theme.of(context).extension<DevLensColorExtension>()!;
     final location = GoRouterState.of(context).uri.toString();
-    final width = collapsed
-        ? SpacingTokens.sidebarCollapsedWidth
-        : SpacingTokens.sidebarWidth;
+    final width = collapsed ? SpacingTokens.sidebarCollapsedWidth : SpacingTokens.sidebarWidth;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
@@ -33,60 +31,41 @@ class AppSidebar extends ConsumerWidget {
           _SidebarHeader(collapsed: collapsed),
           const SizedBox(height: SpacingTokens.xs),
           _navItem(context, ref, collapsed, location,
-              icon: Icons.home_outlined,
-              label: 'Overview',
-              route: AppRoutes.overview),
+              icon: Icons.home_outlined, label: 'Overview', route: AppRoutes.overview),
           const SizedBox(height: 2),
           _navItem(context, ref, collapsed, location,
-              icon: Icons.devices_outlined,
-              label: 'Devices',
-              route: AppRoutes.devices),
+              icon: Icons.devices_outlined, label: 'Devices', route: AppRoutes.devices),
           _sectionLabel(colors, collapsed, 'INSPECT'),
           _navItem(context, ref, collapsed, location,
-              icon: Icons.network_check_outlined,
-              label: 'Network',
-              route: AppRoutes.network),
+              icon: Icons.network_check_outlined, label: 'Network', route: AppRoutes.network),
           _navItem(context, ref, collapsed, location,
-              icon: Icons.article_outlined,
-              label: 'Logs',
-              route: AppRoutes.logs),
+              icon: Icons.article_outlined, label: 'Logs', route: AppRoutes.logs),
           _navItem(context, ref, collapsed, location,
-              icon: Icons.storage_outlined,
-              label: 'Database',
-              route: AppRoutes.database),
+              icon: Icons.storage_outlined, label: 'Database', route: AppRoutes.database),
           _navItem(context, ref, collapsed, location,
-              icon: Icons.speed_outlined,
-              label: 'Performance',
-              route: AppRoutes.performance),
+              icon: Icons.speed_outlined, label: 'Performance', route: AppRoutes.performance),
+          _navItem(context, ref, collapsed, location,
+              icon: Icons.search_outlined, label: 'Search', route: AppRoutes.search),
           _sectionLabel(colors, collapsed, 'SESSION'),
           _navItem(context, ref, collapsed, location,
-              icon: Icons.timeline_outlined,
-              label: 'Timeline',
-              route: AppRoutes.timeline),
+              icon: Icons.timeline_outlined, label: 'Timeline', route: AppRoutes.timeline),
           _navItem(context, ref, collapsed, location,
-              icon: Icons.folder_outlined,
-              label: 'Sessions',
-              route: AppRoutes.sessions),
+              icon: Icons.folder_outlined, label: 'Sessions', route: AppRoutes.sessions),
           _navItem(context, ref, collapsed, location,
-              icon: Icons.extension_outlined,
-              label: 'Plugins',
-              route: AppRoutes.plugins),
+              icon: Icons.extension_outlined, label: 'Plugins', route: AppRoutes.plugins),
           const Spacer(),
           Divider(height: 1, color: colors.border),
           _CollapseToggle(collapsed: collapsed, colors: colors),
           Divider(height: 1, color: colors.border),
           _navItem(context, ref, collapsed, location,
-              icon: Icons.settings_outlined,
-              label: 'Settings',
-              route: AppRoutes.settings),
+              icon: Icons.settings_outlined, label: 'Settings', route: AppRoutes.settings),
           const SizedBox(height: SpacingTokens.xs),
         ],
       ),
     );
   }
 
-  Widget _sectionLabel(
-      DevLensColorExtension colors, bool collapsed, String label) {
+  Widget _sectionLabel(DevLensColorExtension colors, bool collapsed, String label) {
     if (collapsed) return const SizedBox(height: SpacingTokens.sm);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -150,8 +129,7 @@ class _SidebarHeader extends StatelessWidget {
               const SizedBox(width: SpacingTokens.sm),
               Text(
                 'DevLens',
-                style: TypographyTokens.titleSmall
-                    .copyWith(color: colors.textPrimary),
+                style: TypographyTokens.titleSmall.copyWith(color: colors.textPrimary),
               ),
             ],
           ],
@@ -196,8 +174,7 @@ class _SidebarNavItemState extends State<_SidebarNavItem> {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 100),
           height: SpacingTokens.itemHeight,
-          margin: const EdgeInsets.symmetric(
-              horizontal: SpacingTokens.xs, vertical: 1),
+          margin: const EdgeInsets.symmetric(horizontal: SpacingTokens.xs, vertical: 1),
           padding: EdgeInsets.symmetric(
             horizontal: widget.collapsed ? 0 : SpacingTokens.sm,
           ),
@@ -223,28 +200,21 @@ class _SidebarNavItemState extends State<_SidebarNavItem> {
                   child: Icon(
                     widget.icon,
                     size: 16,
-                    color: widget.isActive
-                        ? ColorTokens.accentPrimary
-                        : colors.textSecondary,
+                    color: widget.isActive ? ColorTokens.accentPrimary : colors.textSecondary,
                   ),
                 )
               : Row(children: [
                   Icon(
                     widget.icon,
                     size: 15,
-                    color: widget.isActive
-                        ? ColorTokens.accentPrimary
-                        : colors.textSecondary,
+                    color: widget.isActive ? ColorTokens.accentPrimary : colors.textSecondary,
                   ),
                   const SizedBox(width: SpacingTokens.sm),
                   Text(
                     widget.label,
                     style: TypographyTokens.bodyMedium.copyWith(
-                      color: widget.isActive
-                          ? colors.textPrimary
-                          : colors.textSecondary,
-                      fontWeight:
-                          widget.isActive ? FontWeight.w500 : FontWeight.w400,
+                      color: widget.isActive ? colors.textPrimary : colors.textSecondary,
+                      fontWeight: widget.isActive ? FontWeight.w500 : FontWeight.w400,
                     ),
                   ),
                 ]),
@@ -268,17 +238,14 @@ class _CollapseToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer(
       builder: (context, ref, _) => GestureDetector(
-        onTap: () =>
-            ref.read(_sidebarCollapsedProvider.notifier).state = !collapsed,
+        onTap: () => ref.read(_sidebarCollapsedProvider.notifier).state = !collapsed,
         child: SizedBox(
           height: 28,
           child: Row(
-            mainAxisAlignment:
-                collapsed ? MainAxisAlignment.center : MainAxisAlignment.end,
+            mainAxisAlignment: collapsed ? MainAxisAlignment.center : MainAxisAlignment.end,
             children: [
               Padding(
-                padding:
-                    EdgeInsets.only(right: collapsed ? 0 : SpacingTokens.sm),
+                padding: EdgeInsets.only(right: collapsed ? 0 : SpacingTokens.sm),
                 child: Icon(
                   collapsed ? Icons.chevron_right : Icons.chevron_left,
                   size: 14,

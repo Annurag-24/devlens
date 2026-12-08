@@ -1,0 +1,22 @@
+{
+  "protocolVersion": "1.0.0",
+  "sessionId": "sess-fixture-001",
+  "deviceId": "dev-fixture-001",
+  "eventId": "evt-custom-breadcrumb-001",
+  "module": "custom",
+  "eventType": "custom.breadcrumb",
+  "timestamp": "2024-01-15T10:30:05.000Z",
+  "payload": {
+    "eventId": "evt-custom-breadcrumb-001",
+    "eventName": "payment_step_reached",
+    "eventType": "breadcrumb",
+    "category": "navigation",
+    "description": "User reached payment step",
+    "attributes": {
+      "step": 2,
+      "screen": "PaymentScreen"
+    },
+    "sdkVersion": "0.1.0",
+    "timestamp": "2024-01-15T10:30:05.000Z"
+  }
+}

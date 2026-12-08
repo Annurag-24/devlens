@@ -79,3 +79,8 @@ lcov.info
 # Temporary
 *.tmp
 *.temp
+
+# Swift Package Manager build outputs (sdks/ios, apps/demo_apps/ios_demo)
+.build/
+*.o
+*.d

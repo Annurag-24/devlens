@@ -63,8 +63,7 @@ class _DlDataTableState extends State<DlDataTable> {
                         child: Container(
                           height: SpacingTokens.itemHeight,
                           color: isSelected
-                              ? ColorTokens.accentPrimary
-                                  .withValues(alpha: 0.08)
+                              ? ColorTokens.accentPrimary.withValues(alpha: 0.08)
                               : isHovered
                                   ? colors.border.withValues(alpha: 0.5)
                                   : Colors.transparent,
@@ -119,12 +118,10 @@ class _TableHeader extends StatelessWidget {
               (col) => Expanded(
                 flex: col.flex,
                 child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: SpacingTokens.sm),
+                  padding: const EdgeInsets.symmetric(horizontal: SpacingTokens.sm),
                   child: Text(
                     col.label.toUpperCase(),
-                    style: TypographyTokens.labelSmall
-                        .copyWith(color: colors.textTertiary),
+                    style: TypographyTokens.labelSmall.copyWith(color: colors.textTertiary),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),

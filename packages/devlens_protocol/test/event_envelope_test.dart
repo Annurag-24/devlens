@@ -81,8 +81,7 @@ void main() {
         );
 
     test('passes valid envelope', () {
-      expect(
-          EventValidator.validate(validEnvelope()), isA<ValidationSuccess>());
+      expect(EventValidator.validate(validEnvelope()), isA<ValidationSuccess>());
     });
 
     test('fails empty sessionId', () {

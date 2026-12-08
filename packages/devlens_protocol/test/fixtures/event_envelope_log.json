@@ -1,0 +1,21 @@
+{
+  "protocolVersion": "1.0.0",
+  "sessionId": "sess-test-001",
+  "deviceId": "device-test-001",
+  "eventId": "evt-log-001",
+  "correlationId": "corr-checkout-001",
+  "module": "logs",
+  "eventType": "logEmitted",
+  "timestamp": "2024-01-01T12:00:01.000Z",
+  "payload": {
+    "logId": "log-001",
+    "level": "info",
+    "message": "Checkout started",
+    "loggerName": "Commerce",
+    "timestamp": "2024-01-01T12:00:01.000Z",
+    "sequenceNumber": 1,
+    "extra": {
+      "cartItems": 3
+    }
+  }
+}

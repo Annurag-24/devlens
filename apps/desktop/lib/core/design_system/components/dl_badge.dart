@@ -3,15 +3,7 @@ import '../../theme/tokens/color_tokens.dart';
 import '../../theme/tokens/typography_tokens.dart';
 import '../../design_system/tokens/border_tokens.dart';
 
-enum DlBadgeVariant {
-  neutral,
-  success,
-  warning,
-  danger,
-  info,
-  demo,
-  comingSoon
-}
+enum DlBadgeVariant { neutral, success, warning, danger, info, demo, comingSoon }
 
 class DlBadge extends StatelessWidget {
   const DlBadge({

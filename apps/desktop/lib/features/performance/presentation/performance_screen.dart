@@ -1,127 +1,123 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/layout/workspace_layout.dart';
-import '../../../core/layout/content_area.dart';
+
 import '../../../core/design_system/components/dl_connection_banner.dart';
+import '../../../core/layout/content_area.dart';
+import '../../../core/layout/workspace_layout.dart';
+import '../../../core/providers/storage_provider.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens/spacing_tokens.dart';
 import '../../../core/theme/tokens/typography_tokens.dart';
-import '../../../core/theme/app_theme.dart';
+import '../domain/performance_record.dart';
+import 'widgets/fps_chart.dart';
+import 'widgets/frame_list.dart';
+import 'widgets/memory_chart.dart';
+import 'widgets/metric_tile.dart';
+import 'widgets/startup_view.dart';
 
 class PerformanceScreen extends ConsumerWidget {
   const PerformanceScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final frames = ref.watch(frameBatchesProvider).value ?? [];
+    final memory = ref.watch(memoryRecordsProvider).value ?? [];
+    final startup = ref.watch(startupRecordsProvider).value ?? [];
+
+    final hasData = frames.isNotEmpty || memory.isNotEmpty;
+
     return DlWorkspaceLayout(
       title: 'Performance',
-      description: 'CPU, memory, FPS, and frame timing metrics',
+      description: 'Frame timing, memory usage, and startup metrics',
       child: DlContentArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const DlConnectionBanner(
-              message: 'Performance monitoring inactive',
-              detail:
-                  'Connect a device to begin collecting CPU, memory and FPS metrics.',
-            ),
-            const SizedBox(height: SpacingTokens.xl),
-            const _MetricTileRow(),
-            const SizedBox(height: SpacingTokens.xl),
-            _SectionHeader(label: 'Frame Timing'),
-            const SizedBox(height: SpacingTokens.sm),
-            const _EmptyChartArea(label: 'Frame timing chart — no data'),
-            const SizedBox(height: SpacingTokens.xl),
-            _SectionHeader(label: 'Startup Metrics'),
-            const SizedBox(height: SpacingTokens.sm),
-            const _EmptyChartArea(label: 'Startup metrics — no data'),
-          ],
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (!hasData) ...[
+                const DlConnectionBanner(
+                  message: 'No performance data yet',
+                  detail:
+                      'Connect a device and call DevLens.startPerformance() to begin collecting metrics.',
+                ),
+                const SizedBox(height: SpacingTokens.xl),
+              ],
+              _MetricRow(frames: frames, memory: memory),
+              const SizedBox(height: SpacingTokens.xl),
+              _SectionHeader(label: 'FPS over Time'),
+              const SizedBox(height: SpacingTokens.sm),
+              FpsChart(batches: frames),
+              const SizedBox(height: SpacingTokens.xl),
+              _SectionHeader(label: 'Memory Usage'),
+              const SizedBox(height: SpacingTokens.sm),
+              MemoryChart(records: memory),
+              const SizedBox(height: SpacingTokens.xl),
+              _SectionHeader(label: 'Recent Frames'),
+              const SizedBox(height: SpacingTokens.sm),
+              FrameList(batches: frames),
+              const SizedBox(height: SpacingTokens.xl),
+              _SectionHeader(label: 'Startup Timing'),
+              const SizedBox(height: SpacingTokens.sm),
+              StartupView(records: startup),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _MetricTileRow extends StatelessWidget {
-  const _MetricTileRow();
+class _MetricRow extends StatelessWidget {
+  const _MetricRow({required this.frames, required this.memory});
+
+  final List<FrameBatchRecord> frames;
+  final List<MemoryRecord> memory;
 
   @override
   Widget build(BuildContext context) {
+    final allFrames = frames.expand((b) => b.frames).toList();
+    final totalFrames = allFrames.length;
+    final jankyFrames = allFrames.where((f) => f.isJanky).length;
+    final jankPct = totalFrames > 0 ? (jankyFrames / totalFrames * 100).toStringAsFixed(1) : '—';
+
+    final latestFps = frames.isNotEmpty ? frames.first.averageFps.toStringAsFixed(1) : '—';
+
+    final latestMemMb = memory.isNotEmpty ? memory.first.rssMb.toStringAsFixed(1) : '—';
+
     return Row(
-      children: const [
+      children: [
         Expanded(
-            child: _MetricTile(
-                label: 'CPU', value: '—', unit: '%', icon: Icons.memory)),
-        SizedBox(width: SpacingTokens.md),
-        Expanded(
-            child: _MetricTile(
-                label: 'Memory',
-                value: '—',
-                unit: 'MB',
-                icon: Icons.storage_outlined)),
-        SizedBox(width: SpacingTokens.md),
-        Expanded(
-            child: _MetricTile(
+            child: MetricTile(
                 label: 'FPS',
-                value: '—',
-                unit: '',
-                icon: Icons.speed_outlined)),
-        SizedBox(width: SpacingTokens.md),
+                value: latestFps,
+                unit: 'fps',
+                icon: Icons.speed_outlined,
+                subtitle: 'Latest batch avg')),
+        const SizedBox(width: SpacingTokens.md),
         Expanded(
-            child: _MetricTile(
-                label: 'Uptime',
+            child: MetricTile(
+                label: 'Memory',
+                value: latestMemMb,
+                unit: 'MB',
+                icon: Icons.storage_outlined,
+                subtitle: 'RSS (latest)')),
+        const SizedBox(width: SpacingTokens.md),
+        Expanded(
+            child: MetricTile(
+                label: 'Jank',
+                value: jankPct,
+                unit: totalFrames > 0 ? '%' : '',
+                icon: Icons.warning_amber_outlined,
+                subtitle: '$jankyFrames / $totalFrames frames')),
+        const SizedBox(width: SpacingTokens.md),
+        const Expanded(
+            child: MetricTile(
+                label: 'CPU',
                 value: '—',
                 unit: '',
-                icon: Icons.timer_outlined)),
+                icon: Icons.memory,
+                subtitle: 'Unavailable on Dart')),
       ],
-    );
-  }
-}
-
-class _MetricTile extends StatelessWidget {
-  const _MetricTile({
-    required this.label,
-    required this.value,
-    required this.unit,
-    required this.icon,
-  });
-
-  final String label;
-  final String value;
-  final String unit;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<DevLensColorExtension>()!;
-    return Container(
-      padding: const EdgeInsets.all(SpacingTokens.lg),
-      decoration: BoxDecoration(
-        color: colors.surface100,
-        border: Border.all(color: colors.border),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(children: [
-            Icon(icon, size: 14, color: colors.textTertiary),
-            const SizedBox(width: SpacingTokens.xs),
-            Text(label,
-                style: TypographyTokens.labelSmall
-                    .copyWith(color: colors.textTertiary)),
-          ]),
-          const SizedBox(height: SpacingTokens.sm),
-          Text(
-            unit.isNotEmpty ? '$value $unit' : value,
-            style:
-                TypographyTokens.titleLarge.copyWith(color: colors.textPrimary),
-          ),
-          const SizedBox(height: 2),
-          Text('Connect a device to monitor',
-              style: TypographyTokens.bodySmall
-                  .copyWith(color: colors.textTertiary)),
-        ],
-      ),
     );
   }
 }
@@ -133,29 +129,6 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<DevLensColorExtension>()!;
-    return Text(label,
-        style: TypographyTokens.titleSmall.copyWith(color: colors.textPrimary));
-  }
-}
-
-class _EmptyChartArea extends StatelessWidget {
-  const _EmptyChartArea({required this.label});
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<DevLensColorExtension>()!;
-    return Container(
-      height: 120,
-      decoration: BoxDecoration(
-        border: Border.all(color: colors.border),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Center(
-        child: Text(label,
-            style: TypographyTokens.bodySmall
-                .copyWith(color: colors.textTertiary)),
-      ),
-    );
+    return Text(label, style: TypographyTokens.titleSmall.copyWith(color: colors.textPrimary));
   }
 }

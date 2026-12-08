@@ -34,9 +34,7 @@ class DlEmptyState extends StatelessWidget {
               Icon(icon, size: IconTokens.md, color: colors.textTertiary),
               const SizedBox(width: SpacingTokens.sm),
             ],
-            Text(title,
-                style: TypographyTokens.bodyMedium
-                    .copyWith(color: colors.textTertiary)),
+            Text(title, style: TypographyTokens.bodyMedium.copyWith(color: colors.textTertiary)),
           ],
         ),
       );
@@ -54,22 +52,19 @@ class DlEmptyState extends StatelessWidget {
                 color: ColorTokens.accentPrimary.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child:
-                  Icon(icon, size: IconTokens.xl, color: colors.textTertiary),
+              child: Icon(icon, size: IconTokens.xl, color: colors.textTertiary),
             ),
             const SizedBox(height: SpacingTokens.lg),
           ],
           Text(
             title,
-            style:
-                TypographyTokens.titleSmall.copyWith(color: colors.textPrimary),
+            style: TypographyTokens.titleSmall.copyWith(color: colors.textPrimary),
           ),
           if (description != null) ...[
             const SizedBox(height: SpacingTokens.xs),
             Text(
               description!,
-              style: TypographyTokens.bodyMedium
-                  .copyWith(color: colors.textSecondary),
+              style: TypographyTokens.bodyMedium.copyWith(color: colors.textSecondary),
               textAlign: TextAlign.center,
             ),
           ],

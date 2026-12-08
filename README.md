@@ -1,89 +1,136 @@
 # DevLens
 
-**DevLens** is an open-source mobile application debugging and inspection platform for Flutter, iOS, and Android. It provides a unified desktop interface for inspecting network traffic, application logs, databases, performance metrics, and device state — all locally, with no mandatory cloud backend.
+**DevLens** is an open-source, local-first mobile application debugging and inspection platform for Flutter, iOS, and Android.
+
+It provides a unified desktop interface for inspecting network traffic, application logs, database queries, performance metrics, and device state — in real time, with no mandatory cloud backend.
 
 ## Status
 
-> **Early development.** Foundation phase only — application shell and protocol are established. Inspector modules are not yet implemented.
+> **Alpha.** Core inspector modules are implemented and working. SDKs for Flutter, Android (Kotlin), and iOS (Swift) are available. Production hardening is ongoing.
 
 ## Platforms
 
 | Platform | Desktop | Mobile SDK |
 |----------|---------|------------|
 | macOS | Supported | — |
-| Windows | Supported | — |
-| Flutter | — | Planned |
-| iOS (Swift) | — | Planned |
-| Android (Kotlin) | — | Planned |
+| Windows | Supported (builds, untested) | — |
+| Flutter | — | Available (`sdks/flutter`) |
+| iOS (Swift) | — | Available (`sdks/ios`) |
+| Android (Kotlin) | — | Available (`sdks/android`) |
 
-## Architecture Overview
+## Features
 
-```
-devlens/
-  apps/desktop/          # Flutter desktop application (macOS, Windows)
-  sdks/                  # Native mobile SDKs (Flutter, iOS, Android)
-  packages/
-    devlens_protocol/    # Shared event protocol (platform-independent Dart)
-    devlens_flutter/     # Flutter SDK wrapper
-    devlens_plugin_api/  # Plugin system API
-  protocol/schemas/      # JSON schemas for event envelope
-  core/                  # Shared infrastructure (transport, storage, session)
-  plugins/               # Inspector module plugins
-  docs/                  # Architecture docs, protocol spec, ADRs
-```
-
-DevLens uses a **local WebSocket connection** between the desktop app and the mobile SDK. No internet connection is required. Events flow through a versioned JSON protocol defined in `packages/devlens_protocol`.
+- **Network Inspector** — Capture HTTP/HTTPS requests and responses with full headers, bodies, and timing. Auth headers and cookies are redacted by default.
+- **Log Inspector** — Structured log capture with level filtering, search, and stack trace display.
+- **Database Inspector** — SQLite query monitoring with schema browsing, slow query detection, and query history.
+- **Performance Inspector** — Flutter frame timing, memory usage, and app startup metrics with custom charts.
+- **Device Inspector** — Device metadata, OS version, app info, and connection state.
+- **Session Timeline** — Unified chronological view of all events across all inspectors.
+- **Session Export** — Export any session as a structured JSON file for offline analysis.
 
 ## Quick Start
 
-### Desktop Application
-
-Requirements: Flutter 3.47+, macOS 13+ or Windows 10+
+### Desktop App
 
 ```bash
-cd apps/desktop
+git clone https://github.com/devlens/devlens.git
+cd devlens/apps/desktop
 flutter pub get
 flutter run -d macos
 ```
 
-### Protocol Package
+Requirements: Flutter 3.47.9, Dart 3.13.7, macOS 12+.
 
-```bash
-cd packages/devlens_protocol
-dart pub get
-dart test
+### Flutter SDK
+
+```yaml
+# pubspec.yaml
+dependencies:
+  devlens_flutter: ^0.1.0
 ```
 
-## Repository Structure
+```dart
+import 'package:devlens_flutter/devlens_flutter.dart';
 
-| Directory | Contents |
-|-----------|----------|
-| `apps/desktop` | Flutter desktop app — shell, navigation, theme |
-| `apps/demo_apps` | Demo mobile apps for testing SDKs |
-| `sdks/flutter` | Flutter mobile SDK (planned) |
-| `sdks/ios` | Swift iOS SDK (planned) |
-| `sdks/android` | Kotlin Android SDK (planned) |
-| `packages/devlens_protocol` | Shared event envelope, serialization, validation |
-| `packages/devlens_flutter` | Flutter SDK package (planned) |
-| `packages/devlens_plugin_api` | Plugin system contract (planned) |
-| `protocol/schemas` | JSON Schema definitions |
-| `core` | Shared transport, storage, session infrastructure |
-| `plugins` | Modular inspector plugins |
-| `docs` | Architecture, protocol, security, ADRs |
-| `integration_tests` | Cross-component integration tests |
-| `benchmarks` | Performance benchmarks |
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await DevLens.init(
+    host: '192.168.1.x',  // Your desktop IP
+    port: 8765,
+  );
+  runApp(const MyApp());
+}
+```
 
-## Documentation
+### Android SDK (Kotlin)
 
-- [Product Specification](docs/PRODUCT_SPECIFICATION.md)
-- [System Architecture](docs/architecture/SYSTEM_ARCHITECTURE.md)
-- [Protocol Specification](docs/protocol/PROTOCOL_SPECIFICATION.md)
-- [Security Architecture](docs/security/SECURITY_ARCHITECTURE.md)
-- [Architecture Decision Records](docs/decisions/)
+```kotlin
+// Application.onCreate()
+DevLensAndroid.init(
+    context = this,
+    config = DevLensConfig(
+        host = "192.168.1.x",
+        port = 8765,
+    )
+)
+```
 
-## Contributing
+### iOS SDK (Swift)
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for branch naming, commit conventions, testing requirements, and ADR process.
+```swift
+// AppDelegate.application(_:didFinishLaunchingWithOptions:)
+DevLens.shared.initialize(
+    config: DevLensConfig(
+        host: "192.168.1.x",
+        port: 8765
+    )
+)
+```
+
+## Architecture
+
+```
+devlens/
+  apps/
+    desktop/            # Flutter desktop application (macOS, Windows)
+    demo_apps/          # Demo apps for each SDK
+  sdks/
+    flutter/            # Flutter SDK package
+    android/            # Android SDK (Kotlin + Gradle)
+    ios/                # iOS SDK (Swift Package Manager)
+  packages/
+    devlens_protocol/   # Shared event protocol (Dart, 70 tests)
+  .github/workflows/    # CI/CD pipelines
+  docs/                 # Documentation
+```
+
+### Protocol
+
+DevLens uses a WebSocket-based protocol (`devlens_protocol`) with a versioned `EventEnvelope` schema. The desktop app starts a WebSocket server on port 8765 (configurable). Mobile SDKs connect over the local network and stream events.
+
+Transport is WebSocket only. No cloud relay, no remote access by design.
+
+### Security Model
+
+- All traffic stays on the local network.
+- Pairing tokens (32 hex bytes, cryptographically random) prevent unauthorized connections.
+- Auth headers, cookies, and tokens are redacted on-device before transmission.
+- The SDK is automatically disabled in release builds.
+- No IMEI, advertising ID, or device serial number is ever collected.
+
+See [SECURITY.md](SECURITY.md) and [docs/security.md](docs/security.md) for the full security model.
+
+## Development
+
+```bash
+# Run all checks
+cd apps/desktop && flutter analyze && flutter test
+cd packages/devlens_protocol && dart analyze && dart test
+cd sdks/android && ./gradlew build test
+cd sdks/ios && swift build && swift test
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution workflow.
 
 ## License
 

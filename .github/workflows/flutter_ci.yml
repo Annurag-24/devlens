@@ -14,37 +14,14 @@ on:
       - 'packages/**'
 
 jobs:
-  analyze:
-    name: Format & Analyze
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.47.9'
-          channel: stable
-          cache: true
-
-      - name: Install dependencies (desktop)
-        working-directory: apps/desktop
-        run: flutter pub get
-
-      - name: Check formatting (desktop)
-        working-directory: apps/desktop
-        run: dart format --output=none --set-exit-if-changed .
-
-      - name: Analyze (desktop)
-        working-directory: apps/desktop
-        run: flutter analyze --fatal-infos
-
   protocol_tests:
     name: Protocol Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@d6a63dab3335f427404425de3356a7b060dda209 # v1
         with:
           sdk: '3.13.7'
 
@@ -62,16 +39,71 @@ jobs:
 
       - name: Run tests
         working-directory: packages/devlens_protocol
-        run: dart test
+        run: dart test --reporter=compact
+
+  desktop_checks:
+    name: Desktop — Format, Analyze, Test
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@44ac965b96f18d999802d4b807e3256d5a3f9fa1 # v2.16.0
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        working-directory: apps/desktop
+        run: flutter pub get
+
+      - name: Check formatting
+        working-directory: apps/desktop
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Analyze
+        working-directory: apps/desktop
+        run: flutter analyze --fatal-infos
+
+      - name: Run tests
+        working-directory: apps/desktop
+        run: flutter test --reporter=compact
+
+  flutter_sdk_checks:
+    name: Flutter SDK — Format, Analyze, Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@44ac965b96f18d999802d4b807e3256d5a3f9fa1 # v2.16.0
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        working-directory: sdks/flutter
+        run: flutter pub get
+
+      - name: Analyze
+        working-directory: sdks/flutter
+        run: flutter analyze --fatal-infos
+
+      - name: Run tests
+        working-directory: sdks/flutter
+        run: flutter test --reporter=compact
 
   build_macos:
     name: Build macOS
     runs-on: macos-latest
-    needs: analyze
+    timeout-minutes: 30
+    needs: desktop_checks
     steps:
       - uses: actions/checkout@v4
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@44ac965b96f18d999802d4b807e3256d5a3f9fa1 # v2.16.0
         with:
           flutter-version: '3.47.9'
           channel: stable
@@ -84,6 +116,41 @@ jobs:
       - name: Build macOS (debug)
         working-directory: apps/desktop
         run: flutter build macos --debug
+
+  android_sdk:
+    name: Android SDK — Build & Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build Android SDK
+        working-directory: sdks/android
+        run: ./gradlew build
+
+      - name: Test Android SDK
+        working-directory: sdks/android
+        run: ./gradlew test
+
+  ios_sdk:
+    name: iOS SDK — Build & Test
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build iOS SDK
+        working-directory: sdks/ios
+        run: swift build
+
+      - name: Test iOS SDK
+        working-directory: sdks/ios
+        run: swift test
 
   license_scan:
     name: License Scan

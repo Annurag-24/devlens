@@ -1,0 +1,86 @@
+name: Windows Validation
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'apps/desktop/**'
+      - 'packages/**'
+      - '.github/workflows/windows-validation.yml'
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'apps/desktop/**'
+      - 'packages/**'
+
+permissions:
+  contents: read
+
+jobs:
+  windows_desktop:
+    name: Windows Desktop
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - uses: subosito/flutter-action@44ac965b96f18d999802d4b807e3256d5a3f9fa1 # v2.16.0
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+
+      - name: Enable Windows desktop
+        run: flutter config --enable-windows-desktop
+
+      - name: Install dependencies
+        working-directory: apps/desktop
+        run: flutter pub get
+
+      - name: Analyze
+        working-directory: apps/desktop
+        run: flutter analyze --fatal-infos
+
+      - name: Run tests
+        working-directory: apps/desktop
+        run: flutter test --reporter=compact
+
+      - name: Build Windows debug
+        working-directory: apps/desktop
+        run: flutter build windows --debug
+
+      - name: Build Windows release
+        working-directory: apps/desktop
+        run: flutter build windows --release
+
+      - name: Upload Windows debug artifact
+        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fca4c35e18fc5cfb0d4c # v4.6.0
+        with:
+          name: DevLens-windows-debug-${{ github.sha }}
+          path: apps/desktop/build/windows/x64/runner/Debug/
+          retention-days: 7
+
+  protocol_windows:
+    name: Protocol (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - uses: dart-lang/setup-dart@d6a63dab3335f427404425de3356a7b060dda209 # v1
+        with:
+          sdk: '3.13.7'
+
+      - name: Install dependencies
+        working-directory: packages/devlens_protocol
+        run: dart pub get
+
+      - name: Analyze
+        working-directory: packages/devlens_protocol
+        run: dart analyze --fatal-infos
+
+      - name: Run tests
+        working-directory: packages/devlens_protocol
+        run: dart test --reporter=compact

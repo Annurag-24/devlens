@@ -5,6 +5,7 @@ let package = Package(
     name: "DevLens",
     platforms: [
         .iOS(.v15),
+        .macOS(.v10_15),
     ],
     products: [
         .library(name: "DevLens", targets: ["DevLens"]),

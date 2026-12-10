@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:devlens_protocol/devlens_protocol.dart';
 import 'package:test/test.dart';
 
@@ -113,6 +115,141 @@ void main() {
       );
       final result = EventValidator.validate(e);
       expect(result, isA<ValidationFailure>());
+    });
+  });
+
+  group('EventEnvelope seqNo/truncated/byteSize/copyWith', () {
+    EventEnvelope makeEnvelope(Map<String, dynamic> payload) => EventEnvelope(
+          protocolVersion: '1.0.0',
+          sessionId: 's',
+          deviceId: 'd',
+          eventId: 'e',
+          module: EventModule.logs,
+          eventType: 'log',
+          timestamp: DateTime.utc(2026),
+          payload: payload,
+        );
+
+    test('seqNo defaults to null, truncated defaults to false', () {
+      final e = makeEnvelope({'msg': 'hi'});
+      expect(e.seqNo, isNull);
+      expect(e.truncated, isFalse);
+    });
+
+    test('byteSize equals utf8 byte length of jsonEncode(toJson())', () {
+      final e = makeEnvelope({'msg': 'hello'});
+      final expected = utf8.encode(jsonEncode(e.toJson())).length;
+      expect(e.byteSize, expected);
+    });
+
+    test('copyWith seqNo produces new envelope with updated seqNo', () {
+      final e = makeEnvelope({}).copyWith(seqNo: 42);
+      expect(e.seqNo, 42);
+      expect(e.truncated, isFalse);
+    });
+
+    test('toJson includes seqNo when non-null and truncated when true', () {
+      final e = makeEnvelope({}).copyWith(seqNo: 1, truncated: true);
+      final j = e.toJson();
+      expect(j['seqNo'], 1);
+      expect(j['truncated'], true);
+    });
+
+    test('toJson omits seqNo when null and omits truncated when false', () {
+      final j = makeEnvelope({}).toJson();
+      expect(j.containsKey('seqNo'), isFalse);
+      expect(j.containsKey('truncated'), isFalse);
+    });
+
+    test('fromJson round-trips seqNo and truncated', () {
+      final original =
+          makeEnvelope({'x': 1}).copyWith(seqNo: 7, truncated: true);
+      final roundTripped = EventEnvelope.fromJson(original.toJson());
+      expect(roundTripped.seqNo, 7);
+      expect(roundTripped.truncated, isTrue);
+    });
+
+    test('payload is unmodifiable after construction', () {
+      final e = makeEnvelope({'x': 1});
+      expect(() => e.payload['y'] = 2, throwsUnsupportedError);
+    });
+
+    test('payload remains unmodifiable after copyWith', () {
+      final e = makeEnvelope({'x': 1}).copyWith(payload: {'a': 1});
+      expect(() => e.payload['b'] = 2, throwsUnsupportedError);
+    });
+
+    test('payload is unmodifiable after fromJson', () {
+      final original = makeEnvelope({'x': 1});
+      final roundTripped = EventEnvelope.fromJson(original.toJson());
+      expect(() => roundTripped.payload['y'] = 2, throwsUnsupportedError);
+    });
+
+    test('nested map in payload is unmodifiable after construction', () {
+      final e = makeEnvelope({
+        'meta': {'env': 'prod'}
+      });
+      expect(
+        () => (e.payload['meta'] as Map)['env'] = 'staging',
+        throwsUnsupportedError,
+      );
+    });
+
+    test('nested list in payload is unmodifiable after construction', () {
+      final e = makeEnvelope({
+        'tags': ['a', 'b']
+      });
+      expect(
+        () => (e.payload['tags'] as List).add('c'),
+        throwsUnsupportedError,
+      );
+    });
+
+    test('deeply nested structure is unmodifiable after construction', () {
+      final e = makeEnvelope({
+        'outer': {
+          'inner': {'key': 'value'}
+        }
+      });
+      expect(
+        () => ((e.payload['outer'] as Map)['inner'] as Map)['key'] = 'mutated',
+        throwsUnsupportedError,
+      );
+    });
+
+    test('nested map is unmodifiable after copyWith', () {
+      final e = makeEnvelope({'x': 1}).copyWith(payload: {
+        'meta': {'env': 'prod'}
+      });
+      expect(
+        () => (e.payload['meta'] as Map)['env'] = 'staging',
+        throwsUnsupportedError,
+      );
+    });
+
+    test('nested map is unmodifiable after fromJson', () {
+      final original = makeEnvelope({
+        'meta': {'env': 'prod'}
+      });
+      final roundTripped = EventEnvelope.fromJson(original.toJson());
+      expect(
+        () => (roundTripped.payload['meta'] as Map)['env'] = 'staging',
+        throwsUnsupportedError,
+      );
+    });
+
+    test('caller-owned map does not alias stored payload', () {
+      final callerMap = {'x': 1};
+      final e = makeEnvelope(callerMap);
+      callerMap['x'] = 999;
+      expect(e.payload['x'], 1);
+    });
+
+    test('caller-owned nested map does not alias stored payload', () {
+      final nested = {'env': 'prod'};
+      final e = makeEnvelope({'meta': nested});
+      nested['env'] = 'staging';
+      expect((e.payload['meta'] as Map)['env'], 'prod');
     });
   });
 

@@ -99,7 +99,7 @@ class DevLens {
 
     // Guard: dispose() may have been called while we awaited connection.
     if (_state?.localSessionId != localSessionId) {
-      connection.dispose();
+      await connection.dispose();
       return;
     }
 
@@ -178,7 +178,7 @@ class DevLens {
     _performanceMonitor?.markStartup(label, startedAt: startedAt);
   }
 
-  static void dispose() {
+  static Future<void> dispose() async {
     NetworkCapture.dispose();
     LogCapture.dispose();
     DatabaseCapture.dispose();
@@ -187,9 +187,10 @@ class DevLens {
     _deviceCollector = null;
     _customCapture = null;
     _activeCorrelationId = null;
-    _state?.connection?.dispose();
+    final conn = _state?.connection;
     _state?.store.dispose();
     _state = null;
+    await conn?.dispose().timeout(const Duration(seconds: 3), onTimeout: () {});
   }
 
   static Future<void> refreshDeviceInfo() async {

@@ -6,6 +6,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/design_system/components/dl_status_dot.dart';
 import '../../../../core/design_system/tokens/icon_tokens.dart';
 import '../../../../core/providers/theme_provider.dart';
+import '../../../../core/providers/transport_provider.dart';
 import '../../../../core/settings/settings_provider.dart';
 
 class AppToolbar extends ConsumerWidget {
@@ -14,6 +15,10 @@ class AppToolbar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).extension<DevLensColorExtension>()!;
+    final sessions = ref.watch(activeSessionsProvider).valueOrNull ?? [];
+    final connectionStatus = sessions.isNotEmpty
+        ? DlConnectionStatus.connected
+        : DlConnectionStatus.disconnected;
     return Container(
       height: SpacingTokens.titleBarHeight,
       decoration: BoxDecoration(
@@ -31,8 +36,7 @@ class AppToolbar extends ConsumerWidget {
           const SizedBox(width: SpacingTokens.md),
           _Divider(colors: colors),
           const SizedBox(width: SpacingTokens.md),
-          const DlStatusDot(
-              status: DlConnectionStatus.disconnected, showLabel: true),
+          DlStatusDot(status: connectionStatus, showLabel: true),
           const Spacer(),
           _ToolbarAction(
             icon: Icons.search,
@@ -66,49 +70,65 @@ class _Divider extends StatelessWidget {
   }
 }
 
-class _AppSelector extends StatelessWidget {
+class _AppSelector extends ConsumerWidget {
   const _AppSelector({required this.colors});
   final DevLensColorExtension colors;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sessions = ref.watch(activeSessionsProvider).valueOrNull ?? [];
+    final label = sessions.isEmpty
+        ? 'No App Connected'
+        : sessions.first.appInfo.appName;
+    final active = sessions.isNotEmpty;
+    final color = active ? colors.textPrimary : colors.textTertiary;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.apps_outlined,
-            size: IconTokens.sm, color: colors.textTertiary),
+        Icon(Icons.apps_outlined, size: IconTokens.sm, color: color),
         const SizedBox(width: SpacingTokens.xs),
-        Text(
-          'No App Connected',
-          style:
-              TypographyTokens.bodyMedium.copyWith(color: colors.textTertiary),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 160),
+          child: Text(
+            label,
+            style: TypographyTokens.bodyMedium.copyWith(color: color),
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
         const SizedBox(width: SpacingTokens.xs),
-        Icon(Icons.keyboard_arrow_down, size: 12, color: colors.textTertiary),
+        Icon(Icons.keyboard_arrow_down, size: 12, color: color),
       ],
     );
   }
 }
 
-class _DeviceSelector extends StatelessWidget {
+class _DeviceSelector extends ConsumerWidget {
   const _DeviceSelector({required this.colors});
   final DevLensColorExtension colors;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sessions = ref.watch(activeSessionsProvider).valueOrNull ?? [];
+    final label = sessions.isEmpty
+        ? 'No Device'
+        : sessions.first.deviceInfo.displayName;
+    final active = sessions.isNotEmpty;
+    final color = active ? colors.textPrimary : colors.textTertiary;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.phone_android_outlined,
-            size: IconTokens.sm, color: colors.textTertiary),
+        Icon(Icons.phone_android_outlined, size: IconTokens.sm, color: color),
         const SizedBox(width: SpacingTokens.xs),
-        Text(
-          'No Device',
-          style:
-              TypographyTokens.bodyMedium.copyWith(color: colors.textTertiary),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 140),
+          child: Text(
+            label,
+            style: TypographyTokens.bodyMedium.copyWith(color: color),
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
         const SizedBox(width: SpacingTokens.xs),
-        Icon(Icons.keyboard_arrow_down, size: 12, color: colors.textTertiary),
+        Icon(Icons.keyboard_arrow_down, size: 12, color: color),
       ],
     );
   }

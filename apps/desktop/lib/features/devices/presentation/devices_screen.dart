@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:devlens_protocol/devlens_protocol.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -42,9 +44,18 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
     _listenForDeviceEvents();
   }
 
+  @override
+  void dispose() {
+    _deviceSub?.cancel();
+    super.dispose();
+  }
+
+  StreamSubscription<DeviceInfoEvent>? _deviceSub;
+
   void _listenForDeviceEvents() {
     final processor = ref.read(deviceEventProcessorProvider);
-    processor.deviceInfoStream.listen((event) {
+    _deviceSub = processor.deviceInfoStream.listen((event) {
+      if (!mounted) return;
       ref.read(_deviceMetadataProvider.notifier).update((state) {
         return {...state, event.sessionId: event};
       });

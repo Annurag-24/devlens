@@ -97,16 +97,18 @@ class _StatTile extends StatelessWidget {
         children: [
           Icon(icon, size: 20, color: ColorTokens.accentPrimary),
           const SizedBox(width: SpacingTokens.md),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(value,
-                  style: TypographyTokens.titleLarge
-                      .copyWith(color: colors.textPrimary)),
-              Text(label,
-                  style: TypographyTokens.bodySmall
-                      .copyWith(color: colors.textSecondary)),
-            ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(value,
+                    style: TypographyTokens.titleLarge
+                        .copyWith(color: colors.textPrimary)),
+                Text(label,
+                    style: TypographyTokens.bodySmall
+                        .copyWith(color: colors.textSecondary)),
+              ],
+            ),
           ),
         ],
       ),

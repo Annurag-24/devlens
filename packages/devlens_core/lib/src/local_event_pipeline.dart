@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:devlens_protocol/devlens_protocol.dart';
 
 import 'event_ingress.dart';
@@ -21,23 +23,21 @@ class LocalEventPipeline implements EventIngress {
   @override
   void submit(EventEnvelope envelope) {
     final seq = ++_seqCounter;
-    final normalized = envelope.copyWith(
-      sessionId: localSessionId,
-      seqNo: seq,
-    );
-    _store.write(normalized);
+    final normalized = envelope.copyWith(sessionId: localSessionId, seqNo: seq);
+    if (!_store.write(normalized)) {
+      _seqCounter--; // roll back — duplicate was dropped
+      return;
+    }
     for (final transport in List<EventTransport>.from(_transports)) {
       _safeTransportSend(transport, normalized);
     }
   }
 
-  Future<void> _safeTransportSend(
-      EventTransport transport, EventEnvelope envelope) async {
-    try {
-      transport.sendEvent(envelope);
-    } catch (err) {
+  void _safeTransportSend(EventTransport transport, EventEnvelope envelope) {
+    runZonedGuarded(
+      () => transport.sendEvent(envelope),
       // ignore: avoid_print
-      print('[devlens_core] transport error: $err');
-    }
+      (err, _) => print('[devlens_core] transport error: $err'),
+    );
   }
 }

@@ -19,7 +19,7 @@ class EventQuery {
 }
 
 abstract class EventStore {
-  void write(EventEnvelope envelope);
+  bool write(EventEnvelope envelope);
   Stream<EventEnvelope> get liveEvents;
   List<EventEnvelope> get snapshot;
   Future<List<EventEnvelope>> query(EventQuery q);

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:devlens_core/devlens_core.dart';
 import 'package:devlens_core/src/in_memory_event_store.dart';
 import 'package:devlens_core/src/local_event_pipeline.dart';
@@ -82,6 +84,42 @@ void main() {
       // synchronous check — no await
       expect(store.snapshot.length, 1);
     });
+
+    test(
+        'duplicate eventId at pipeline level: no seqNo gap, transport not called twice',
+        () async {
+      final store = InMemoryEventStore();
+      final transport = _CapturingTransport();
+      final pipeline =
+          LocalEventPipeline(localSessionId: 's', store: store);
+      pipeline.addTransport(transport);
+      final e = makeEnvelope({'n': 1}, eventId: 'dup-id');
+      pipeline.submit(e);
+      pipeline.submit(e); // duplicate
+      pipeline.submit(makeEnvelope({'n': 3}, eventId: 'e3'));
+      await Future<void>.delayed(Duration.zero);
+      final seqNos = store.snapshot.map((ev) => ev.seqNo).toList();
+      expect(seqNos, [1, 2]); // no gap at seqNo 2
+      expect(transport.received.map((ev) => ev.seqNo).toList(), [1, 2]);
+    });
+
+    test('async-throwing transport error does not escape to caller zone',
+        () async {
+      final store = InMemoryEventStore();
+      final pipeline =
+          LocalEventPipeline(localSessionId: 's', store: store);
+      pipeline.addTransport(_AsyncThrowingTransport());
+      final errors = <Object>[];
+      await runZonedGuarded(
+        () async {
+          pipeline.submit(makeEnvelope({'x': 1}, eventId: 'e1'));
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+        },
+        (err, _) => errors.add(err),
+      );
+      expect(store.snapshot.length, 1);
+      expect(errors, isEmpty);
+    });
   });
 }
 
@@ -104,6 +142,17 @@ class _SlowTransport implements EventTransport {
   @override
   Future<void> sendEvent(EventEnvelope e) async =>
       Future<void>.delayed(const Duration(milliseconds: 100));
+  @override
+  bool get isConnected => true;
+}
+
+class _AsyncThrowingTransport implements EventTransport {
+  @override
+  Future<void> sendEvent(EventEnvelope e) async {
+    await Future<void>.delayed(Duration.zero);
+    throw Exception('async transport error');
+  }
+
   @override
   bool get isConnected => true;
 }

@@ -7,6 +7,8 @@ import 'package:test/test.dart';
 
 import 'helpers/test_envelopes.dart';
 
+// ignore_for_file: unnecessary_import
+
 void main() {
   group('truncation', () {
     test(
@@ -183,6 +185,68 @@ void main() {
       store.dispose();
       await Future<void>.delayed(Duration.zero);
       expect(done, isTrue);
+    });
+  });
+
+  group('eviction + dedup window', () {
+    test('evicted eventId can be re-submitted after eviction', () {
+      final store = InMemoryEventStore(
+          maxEvents: 2, maxBytes: 10 * 1024 * 1024, maxEventBytes: 256 * 1024);
+      final e1 = makeEnvelope({'n': 1}, eventId: 'e1');
+      final e2 = makeEnvelope({'n': 2}, eventId: 'e2');
+      final e3 = makeEnvelope({'n': 3}, eventId: 'e3');
+      store.write(e1);
+      store.write(e2);
+      store.write(e3); // e1 evicted; seenIds should drop e1
+      store.write(e1); // should be accepted now
+      final ids = store.snapshot.map((e) => e.eventId).toList();
+      expect(ids, contains('e1'));
+    });
+  });
+
+  group('truncation size guarantee', () {
+    test('stored event byteSize does not exceed maxEventBytes', () {
+      const max = 500;
+      final store = InMemoryEventStore(maxEventBytes: max);
+      final large = makeEnvelope(
+          {'body': 'x' * 1000, 'url': '/api/test'}, eventId: 'e1');
+      store.write(large);
+      expect(store.snapshot.first.byteSize, lessThanOrEqualTo(max));
+    });
+
+    test(
+        'truncation skips oversized entries but keeps subsequent smaller ones',
+        () {
+      const max = 400;
+      final store = InMemoryEventStore(maxEventBytes: max);
+      final e = makeEnvelope({
+        'body': 'x' * 500,
+        'url': '/api/test',
+      }, eventId: 'e1');
+      store.write(e);
+      final stored = store.snapshot.first;
+      expect(stored.payload.containsKey('url'), isTrue,
+          reason: 'small entry after oversized one should still be kept');
+      expect(stored.payload['_truncated'], isTrue);
+    });
+  });
+
+  group('unencodable payload', () {
+    test('write with non-JSON payload does not throw and stores fallback', () {
+      final store = InMemoryEventStore();
+      final e = EventEnvelope(
+        protocolVersion: '1.0.0',
+        sessionId: 's',
+        deviceId: 'd',
+        eventId: 'e1',
+        module: EventModule.logs,
+        eventType: 'log',
+        timestamp: DateTime.now().toUtc(),
+        payload: {'dt': DateTime.now()},
+      );
+      expect(() => store.write(e), returnsNormally);
+      expect(store.snapshot.length, 1);
+      expect(store.snapshot.first.payload['_unencodable'], isTrue);
     });
   });
 }

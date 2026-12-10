@@ -29,19 +29,31 @@ class InMemoryEventStore implements EventStore {
       List.unmodifiable(_buffer._events.toList());
 
   @override
-  void write(EventEnvelope envelope) {
-    if (_seenIds.contains(envelope.eventId)) return;
+  bool write(EventEnvelope envelope) {
+    if (_seenIds.contains(envelope.eventId)) return false;
 
-    final toStore = envelope.byteSize > maxEventBytes
-        ? _truncatePayload(envelope, maxEventBytes)
-        : envelope;
+    EventEnvelope toStore;
+    try {
+      toStore = envelope.byteSize > maxEventBytes
+          ? _truncatePayload(envelope, maxEventBytes)
+          : envelope;
+    } catch (_) {
+      toStore = envelope.copyWith(
+          payload: {'_unencodable': true}, truncated: true);
+    }
 
-    _buffer.add(toStore, maxCount: maxEvents, maxBytes: maxBytes);
+    _buffer.add(
+      toStore,
+      maxCount: maxEvents,
+      maxBytes: maxBytes,
+      onEvict: (evicted) => _seenIds.remove(evicted.eventId),
+    );
     _seenIds.add(toStore.eventId);
 
     if (!_controller.isClosed) {
       _controller.add(toStore);
     }
+    return true;
   }
 
   @override
@@ -95,11 +107,17 @@ class _RingBuffer {
   final Queue<EventEnvelope> _events = Queue();
   int _totalBytes = 0;
 
-  void add(EventEnvelope e, {required int maxCount, required int maxBytes}) {
+  void add(
+    EventEnvelope e, {
+    required int maxCount,
+    required int maxBytes,
+    void Function(EventEnvelope)? onEvict,
+  }) {
     while (_events.length >= maxCount ||
         (_events.isNotEmpty && _totalBytes + e.byteSize > maxBytes)) {
       final evicted = _events.removeFirst();
       _totalBytes -= evicted.byteSize;
+      onEvict?.call(evicted);
     }
     _events.addLast(e);
     _totalBytes += e.byteSize;
@@ -126,39 +144,39 @@ class _RingBuffer {
 EventEnvelope _truncatePayload(EventEnvelope envelope, int maxEventBytes) {
   final original = envelope.payload;
 
-  // Build a truncated payload by adding entries until adding the next would
-  // exceed the limit. JSON-aware: we work at the map entry level.
-  final truncated = <String, dynamic>{};
+  // Compute base size: envelope JSON with just {"_truncated": true} as payload.
+  // This is the fixed overhead. Each additional entry costs:
+  //   utf8.encode(jsonEncode({key: value})).length - 1
+  // (the -1 removes the closing } of the single-entry map object, and the
+  // leading comma separator for each entry after the first is implicitly
+  // counted because _truncated is already in the base).
+  final baseSize = utf8
+      .encode(jsonEncode(envelope.copyWith(
+        payload: {'_truncated': true},
+        truncated: true,
+      ).toJson()))
+      .length;
 
-  for (final entry in original.entries) {
-    final candidate = Map<String, dynamic>.from(truncated)..[entry.key] = entry.value;
-    final candidateBytes =
-        utf8.encode(jsonEncode(_envelopeJson(envelope, candidate))).length;
-    if (candidateBytes <= maxEventBytes) {
-      truncated[entry.key] = entry.value;
-    } else {
-      break;
-    }
+  if (baseSize >= maxEventBytes) {
+    return envelope.copyWith(payload: {'_truncated': true}, truncated: true);
   }
 
-  truncated['_truncated'] = true;
-  return envelope.copyWith(payload: truncated, truncated: true);
-}
+  var budget = maxEventBytes - baseSize;
+  final result = <String, dynamic>{};
 
-/// Returns the full envelope JSON map with a substituted payload (for size calculation).
-Map<String, dynamic> _envelopeJson(
-    EventEnvelope base, Map<String, dynamic> payload) {
-  return {
-    'protocolVersion': base.protocolVersion,
-    'sessionId': base.sessionId,
-    'deviceId': base.deviceId,
-    'eventId': base.eventId,
-    if (base.correlationId != null) 'correlationId': base.correlationId,
-    'module': base.module.name,
-    'eventType': base.eventType,
-    'timestamp': base.timestamp.toUtc().toIso8601String(),
-    'payload': payload,
-    if (base.seqNo != null) 'seqNo': base.seqNo,
-    'truncated': true,
-  };
+  for (final entry in original.entries) {
+    if (entry.key == '_truncated') continue;
+    // Cost of this entry as an additional JSON map member: ,"key":value
+    // = utf8.encode(jsonEncode({key: value})).length - 1
+    final entryCost =
+        utf8.encode(jsonEncode({entry.key: entry.value})).length - 1;
+    if (entryCost <= budget) {
+      result[entry.key] = entry.value;
+      budget -= entryCost;
+    }
+    // continue: skip oversized entries, try subsequent smaller ones (finding 5)
+  }
+
+  result['_truncated'] = true;
+  return envelope.copyWith(payload: result, truncated: true);
 }

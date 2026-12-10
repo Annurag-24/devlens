@@ -1,20 +1,20 @@
+import 'package:devlens_core/devlens_core.dart';
 import 'package:devlens_protocol/devlens_protocol.dart';
 import 'package:logging/logging.dart';
 import 'package:uuid/uuid.dart';
 
-import '../network/event_sink.dart';
 import 'frame_collector.dart';
 import 'memory_collector.dart';
 import 'startup_collector.dart';
 
 class PerformanceMonitor {
   PerformanceMonitor({
-    required NetworkEventSink sink,
+    required EventIngress ingress,
     required String sessionId,
     required String deviceId,
     int targetFps = 60,
     Duration memorySampleInterval = const Duration(seconds: 2),
-  })  : _sink = sink,
+  })  : _ingress = ingress,
         _sessionId = sessionId,
         _deviceId = deviceId,
         _log = Logger('PerformanceMonitor') {
@@ -32,7 +32,7 @@ class PerformanceMonitor {
 
   static const _uuid = Uuid();
 
-  final NetworkEventSink _sink;
+  final EventIngress _ingress;
   final String _sessionId;
   final String _deviceId;
   final Logger _log;
@@ -93,6 +93,6 @@ class PerformanceMonitor {
       timestamp: DateTime.now(),
       payload: payload,
     );
-    _sink.sendEvent(envelope);
+    _ingress.submit(envelope);
   }
 }

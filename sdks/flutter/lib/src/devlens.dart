@@ -145,21 +145,7 @@ class DevLens {
       sessionId: localSessionId,
       sdkVersion: '0.1.0',
       deviceId: deviceId,
-      onEvent: (event) {
-        final envelope = EventEnvelope(
-          protocolVersion: ProtocolVersion.currentString,
-          sessionId: event.sessionId,
-          deviceId: event.deviceId,
-          eventId: event.eventId,
-          correlationId: event.correlationId,
-          module: EventModule.device,
-          eventType:
-              event.sequence == 0 ? DeviceEventType.deviceInfo : DeviceEventType.deviceInfoRefresh,
-          timestamp: event.timestamp,
-          payload: event.toJson(),
-        );
-        connection.sendEvent(envelope);
-      },
+      ingress: pipeline,
     );
     unawaited(_deviceCollector!.collect());
   }
@@ -176,7 +162,7 @@ class DevLens {
       return;
     }
     _performanceMonitor ??= PerformanceMonitor(
-      sink: conn,
+      ingress: state.pipeline,
       sessionId: state.localSessionId,
       deviceId: conn.deviceId,
       targetFps: targetFps,

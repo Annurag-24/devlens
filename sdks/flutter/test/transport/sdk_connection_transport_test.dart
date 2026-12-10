@@ -24,6 +24,13 @@ void main() {
         returnsNormally,
       );
     });
+
+    test('dispose() returns a Future (is async)', () async {
+      final conn = _makeConn();
+      final result = conn.dispose();
+      expect(result, isA<Future<void>>());
+      await result;
+    });
   });
 }
 

@@ -210,7 +210,7 @@ class SdkConnection implements NetworkEventSink, EventTransport {
 
   void _setState(SdkConnectionState state) {
     _currentState = state;
-    _stateController.add(state);
+    if (!_stateController.isClosed) _stateController.add(state);
   }
 
   static String _platformOsVersion() {
@@ -267,8 +267,8 @@ class SdkConnection implements NetworkEventSink, EventTransport {
     }
   }
 
-  void dispose() {
-    disconnect();
-    _stateController.close();
+  Future<void> dispose() async {
+    await disconnect();
+    await _stateController.close();
   }
 }

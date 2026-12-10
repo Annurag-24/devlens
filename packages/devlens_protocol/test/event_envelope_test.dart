@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:devlens_protocol/devlens_protocol.dart';
 import 'package:test/test.dart';
 
@@ -113,6 +115,57 @@ void main() {
       );
       final result = EventValidator.validate(e);
       expect(result, isA<ValidationFailure>());
+    });
+  });
+
+  group('EventEnvelope seqNo/truncated/byteSize/copyWith', () {
+    EventEnvelope makeEnvelope(Map<String, dynamic> payload) => EventEnvelope(
+          protocolVersion: '1.0.0',
+          sessionId: 's',
+          deviceId: 'd',
+          eventId: 'e',
+          module: EventModule.logs,
+          eventType: 'log',
+          timestamp: DateTime.utc(2026),
+          payload: payload,
+        );
+
+    test('seqNo defaults to null, truncated defaults to false', () {
+      final e = makeEnvelope({'msg': 'hi'});
+      expect(e.seqNo, isNull);
+      expect(e.truncated, isFalse);
+    });
+
+    test('byteSize equals utf8 byte length of jsonEncode(toJson())', () {
+      final e = makeEnvelope({'msg': 'hello'});
+      final expected = utf8.encode(jsonEncode(e.toJson())).length;
+      expect(e.byteSize, expected);
+    });
+
+    test('copyWith seqNo produces new envelope with updated seqNo', () {
+      final e = makeEnvelope({}).copyWith(seqNo: 42);
+      expect(e.seqNo, 42);
+      expect(e.truncated, isFalse);
+    });
+
+    test('toJson includes seqNo when non-null and truncated when true', () {
+      final e = makeEnvelope({}).copyWith(seqNo: 1, truncated: true);
+      final j = e.toJson();
+      expect(j['seqNo'], 1);
+      expect(j['truncated'], true);
+    });
+
+    test('toJson omits seqNo when null and omits truncated when false', () {
+      final j = makeEnvelope({}).toJson();
+      expect(j.containsKey('seqNo'), isFalse);
+      expect(j.containsKey('truncated'), isFalse);
+    });
+
+    test('fromJson round-trips seqNo and truncated', () {
+      final original = makeEnvelope({'x': 1}).copyWith(seqNo: 7, truncated: true);
+      final roundTripped = EventEnvelope.fromJson(original.toJson());
+      expect(roundTripped.seqNo, 7);
+      expect(roundTripped.truncated, isTrue);
     });
   });
 

@@ -106,7 +106,7 @@ class DevLens {
     if (networkCapture != null && networkCapture.enabled) {
       NetworkCapture.initialize(
         config: networkCapture,
-        sink: connection,
+        ingress: pipeline,
         sessionId: localSessionId,
         deviceId: deviceId,
         sdkVersion: '0.1.0',

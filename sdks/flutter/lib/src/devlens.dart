@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:devlens_core/devlens_core.dart';
 import 'package:devlens_protocol/devlens_protocol.dart';
 import 'package:logging/logging.dart';
 import 'package:uuid/uuid.dart';
@@ -20,11 +21,7 @@ import 'performance/performance_monitor.dart';
 import 'sdk_connection.dart';
 
 class DevLens {
-  DevLens._({required DevLensConfig config, required SdkConnection connection})
-      : _config = config,
-        _connection = connection;
-
-  static DevLens? _instance;
+  static _DevLensState? _state;
   static final Logger _log = Logger('DevLens');
   static PerformanceMonitor? _performanceMonitor;
   static DeviceMetadataCollector? _deviceCollector;
@@ -35,9 +32,6 @@ class DevLens {
   /// noting that it only works correctly when awaited without concurrent
   /// calls on the same correlation stack.
   static String? _activeCorrelationId;
-
-  final DevLensConfig _config;
-  final SdkConnection _connection;
 
   static Future<void> init({
     required DevLensConfig config,
@@ -58,13 +52,33 @@ class DevLens {
       throw DevLensConfigException(errors.join('; '));
     }
 
-    if (_instance != null) {
+    if (_state != null) {
       _log.warning('DevLens.init called while already initialized — ignoring');
       return;
     }
 
+    // Assign state SYNCHRONOUSLY before any await so localSessionId and ingress
+    // are non-null immediately — apps that do not await init() can read them.
+    final localSessionId = const Uuid().v4();
+    final store = InMemoryEventStore();
+    final pipeline = LocalEventPipeline(
+      localSessionId: localSessionId,
+      store: store,
+      onTransportError: (err, _) => _log.warning('Transport error: $err'),
+    );
+    _state = _DevLensState(
+      config: config,
+      pipeline: pipeline,
+      store: store,
+      localSessionId: localSessionId,
+    );
+
     final deviceIdManager = DeviceIdManager(log: _log);
     final deviceId = await deviceIdManager.getOrCreateDeviceId();
+
+    // Guard: dispose() may have been called while we awaited device-id I/O.
+    if (_state?.localSessionId != localSessionId) return;
+
     final appId =
         '${config.appName.toLowerCase().replaceAll(' ', '.')}.${const Uuid().v4().substring(0, 8)}';
 
@@ -74,8 +88,8 @@ class DevLens {
       appId: appId,
       log: _log,
     );
-
-    _instance = DevLens._(config: config, connection: connection);
+    pipeline.addTransport(connection);
+    _state!.connection = connection;
 
     try {
       await connection.connect();
@@ -83,11 +97,17 @@ class DevLens {
       _log.warning('DevLens initial connection failed — will retry: $e');
     }
 
+    // Guard: dispose() may have been called while we awaited connection.
+    if (_state?.localSessionId != localSessionId) {
+      connection.dispose();
+      return;
+    }
+
     if (networkCapture != null && networkCapture.enabled) {
       NetworkCapture.initialize(
         config: networkCapture,
         sink: connection,
-        sessionId: connection.sessionId ?? '',
+        sessionId: localSessionId,
         deviceId: deviceId,
         sdkVersion: '0.1.0',
         platform: 'flutter',
@@ -100,7 +120,7 @@ class DevLens {
       LogCapture.initialize(
         config: logConfig,
         sink: connection,
-        sessionId: connection.sessionId ?? '',
+        sessionId: localSessionId,
         deviceId: deviceId,
       );
     }
@@ -109,20 +129,20 @@ class DevLens {
     DatabaseCapture.initialize(
       config: dbConfig,
       sink: connection,
-      sessionId: connection.sessionId ?? '',
+      sessionId: localSessionId,
       deviceId: deviceId,
       sdkVersion: '0.1.0',
     );
 
     _customCapture = CustomEventCapture(
       sink: connection,
-      sessionId: connection.sessionId ?? '',
+      sessionId: localSessionId,
       deviceId: deviceId,
       sdkVersion: '0.1.0',
     );
 
     _deviceCollector = DeviceMetadataCollector(
-      sessionId: connection.sessionId ?? '',
+      sessionId: localSessionId,
       sdkVersion: '0.1.0',
       deviceId: deviceId,
       onEvent: (event) {
@@ -145,15 +165,20 @@ class DevLens {
   }
 
   static void startPerformance({int targetFps = 60}) {
-    final inst = _instance;
-    if (inst == null) {
+    final state = _state;
+    if (state == null) {
       _log.warning('DevLens not initialized — cannot start performance monitor');
       return;
     }
+    final conn = state.connection;
+    if (conn == null) {
+      _log.warning('DevLens not fully connected — cannot start performance monitor');
+      return;
+    }
     _performanceMonitor ??= PerformanceMonitor(
-      sink: inst._connection,
-      sessionId: inst._connection.sessionId ?? '',
-      deviceId: inst._connection.deviceId,
+      sink: conn,
+      sessionId: state.localSessionId,
+      deviceId: conn.deviceId,
       targetFps: targetFps,
     );
     _performanceMonitor!.start();
@@ -176,8 +201,9 @@ class DevLens {
     _deviceCollector = null;
     _customCapture = null;
     _activeCorrelationId = null;
-    _instance?._connection.dispose();
-    _instance = null;
+    _state?.connection?.dispose();
+    _state?.store.dispose();
+    _state = null;
   }
 
   static Future<void> refreshDeviceInfo() async {
@@ -242,14 +268,36 @@ class DevLens {
 
   static DevLensLogger logger(String name) => DevLensLogger(name);
 
-  static Stream<SdkConnectionState>? get connectionState => _instance?._connection.stateStream;
+  static Stream<SdkConnectionState>? get connectionState => _state?.connection?.stateStream;
 
   static SdkConnectionState get currentState =>
-      _instance?._connection.currentState ?? SdkConnectionState.disconnected;
+      _state?.connection?.currentState ?? SdkConnectionState.disconnected;
 
-  static String? get sessionId => _instance?._connection.sessionId;
+  static String? get localSessionId => _state?.localSessionId;
 
-  static bool get isInitialized => _instance != null;
+  static String? get sessionId => _state?.localSessionId;
 
-  static DevLensConfig? get config => _instance?._config;
+  static EventIngress? get ingress => _state?.pipeline;
+
+  static List<EventEnvelope> get memorySnapshot => _state?.store.snapshot ?? const [];
+
+  static bool get isInitialized => _state != null;
+
+  static DevLensConfig? get config => _state?.config;
+}
+
+class _DevLensState {
+  _DevLensState({
+    required this.config,
+    required this.pipeline,
+    required this.store,
+    required this.localSessionId,
+  });
+
+  final DevLensConfig config;
+  // connection is null until after the first await in init() completes.
+  SdkConnection? connection;
+  final LocalEventPipeline pipeline;
+  final InMemoryEventStore store;
+  final String localSessionId;
 }

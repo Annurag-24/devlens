@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:devlens_protocol/devlens_protocol.dart';
 import 'package:logging/logging.dart';
-import 'package:uuid/uuid.dart';
-
 import '../storage/repositories/session_repository.dart';
 import 'app_info.dart';
 import 'debug_session.dart';
@@ -16,8 +14,6 @@ class SessionManager {
 
   final SessionRepository _repository;
   final Logger _log;
-  final _uuid = const Uuid();
-
   final _activeSessions = <String, DebugSession>{};
   final _clientToSession = <String, String>{};
 
@@ -38,7 +34,7 @@ class SessionManager {
   }) async {
     final deviceInfo = DeviceInfo.fromSessionHello(hello);
     final appInfo = AppInfo.fromSessionHello(hello);
-    final sessionId = _uuid.v4();
+    final sessionId = hello.sessionRequestId;
 
     final session = DebugSession(
       sessionId: sessionId,

@@ -54,5 +54,6 @@ SdkConnection _makeConn() => SdkConnection(
       ),
       deviceId: 'dev-1',
       appId: 'app-1',
+      sessionId: 'test-session-id',
       log: Logger('test'),
     );

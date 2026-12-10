@@ -7,7 +7,6 @@ import 'package:crypto/crypto.dart';
 import 'package:devlens_core/devlens_core.dart';
 import 'package:devlens_protocol/devlens_protocol.dart';
 import 'package:logging/logging.dart';
-import 'package:uuid/uuid.dart';
 import 'package:web_socket_channel/io.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
@@ -22,17 +21,19 @@ class SdkConnection implements NetworkEventSink, EventTransport {
     required DevLensConfig config,
     required String deviceId,
     required String appId,
+    required String sessionId,
     required Logger log,
   })  : _config = config,
         _deviceId = deviceId,
         _appId = appId,
+        _sessionId = sessionId,
         _log = log;
 
   final DevLensConfig _config;
   final String _deviceId;
   final String _appId;
+  final String _sessionId;
   final Logger _log;
-  final _uuid = const Uuid();
 
   WebSocketChannel? _channel;
   StreamSubscription<dynamic>? _subscription;
@@ -123,7 +124,7 @@ class SdkConnection implements NetworkEventSink, EventTransport {
       platform: 'flutter',
       osVersion: _platformOsVersion(),
       deviceModel: _platformDeviceModel(),
-      sessionRequestId: _uuid.v4(),
+      sessionRequestId: _sessionId,
       pairingToken: _config.pairingToken,
       capabilities: const ['network', 'logs'],
     );

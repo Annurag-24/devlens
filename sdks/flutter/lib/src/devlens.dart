@@ -162,6 +162,7 @@ class DevLens {
         config: config,
         deviceId: deviceId,
         appId: appId,
+        sessionId: localSessionId,
         log: _log,
       );
       pipeline.addTransport(connection);

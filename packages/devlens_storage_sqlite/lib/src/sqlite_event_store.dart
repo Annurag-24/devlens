@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:devlens_core/devlens_core.dart';
 import 'package:devlens_protocol/devlens_protocol.dart';
 import 'package:sqflite_common/sqflite.dart';
@@ -54,13 +56,57 @@ class SqliteEventStore implements EventStore {
     await _db.close();
   }
 
-  // ── Query path (Task 5) ──────────────────────────────────────────────────
+  // ── Query path ───────────────────────────────────────────────────────────
 
   @override
-  Future<List<EventEnvelope>> query(EventQuery q) => throw UnimplementedError();
+  Future<List<EventEnvelope>> query(EventQuery q) async {
+    final where = StringBuffer('session_id = ?');
+    final args = <dynamic>[q.sessionId];
+
+    if (q.module != null) {
+      where.write(' AND module = ?');
+      args.add(q.module!.name);
+    }
+    if (q.eventType != null) {
+      where.write(' AND event_type = ?');
+      args.add(q.eventType);
+    }
+    if (q.afterSeqNo != null) {
+      where.write(' AND seq_no > ?');
+      args.add(q.afterSeqNo);
+    }
+
+    final order = q.ascending ? 'ASC' : 'DESC';
+    final rows = await _db.database.rawQuery(
+      'SELECT * FROM events WHERE $where ORDER BY seq_no $order LIMIT ?',
+      [...args, q.limit],
+    );
+    return rows.map(_rowToEnvelope).toList();
+  }
 
   @override
-  Future<void> clear({String? sessionId}) => throw UnimplementedError();
+  Future<void> clear({String? sessionId}) async {
+    if (sessionId != null) {
+      await _db.database.delete('events', where: 'session_id = ?', whereArgs: [sessionId]);
+    } else {
+      await _db.database.delete('events');
+    }
+  }
+
+  static EventEnvelope _rowToEnvelope(Map<String, dynamic> row) => EventEnvelope(
+        protocolVersion: row['protocol_version'] as String,
+        sessionId: row['session_id'] as String,
+        deviceId: row['device_id'] as String,
+        eventId: row['event_id'] as String,
+        correlationId: row['correlation_id'] as String?,
+        module: EventModule.fromString(row['module'] as String),
+        eventType: row['event_type'] as String,
+        timestamp:
+            DateTime.fromMillisecondsSinceEpoch(row['timestamp_ms'] as int),
+        payload: jsonDecode(row['payload'] as String) as Map<String, dynamic>,
+        seqNo: row['seq_no'] as int?,
+        truncated: (row['truncated'] as int) != 0,
+      );
 
   // ── Session lifecycle (Task 6) ───────────────────────────────────────────
 

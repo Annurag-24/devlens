@@ -21,6 +21,11 @@ class InMemoryEventStore implements EventStore {
     if (maxEventBytes <= 0) {
       throw ArgumentError.value(maxEventBytes, 'maxEventBytes', 'must be > 0');
     }
+    if (maxEventBytes > maxBytes) {
+      throw ArgumentError(
+        'maxEventBytes ($maxEventBytes) must not exceed maxBytes ($maxBytes)',
+      );
+    }
   }
 
   final int maxEvents;

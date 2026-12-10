@@ -2,6 +2,23 @@ import 'dart:convert';
 
 import 'event_module.dart';
 
+Map<String, dynamic> _deepFreeze(Map<String, dynamic> map) {
+  return Map.unmodifiable(
+    map.map((key, value) => MapEntry(key, _freezeValue(value))),
+  );
+}
+
+dynamic _freezeValue(dynamic value) {
+  if (value is Map<String, dynamic>) return _deepFreeze(value);
+  if (value is Map) {
+    return Map.unmodifiable(
+      value.map<dynamic, dynamic>((k, v) => MapEntry(k, _freezeValue(v))),
+    );
+  }
+  if (value is List) return List.unmodifiable(value.map(_freezeValue));
+  return value;
+}
+
 class EventEnvelope {
   EventEnvelope({
     required this.protocolVersion,
@@ -15,7 +32,7 @@ class EventEnvelope {
     required Map<String, dynamic> payload,
     this.seqNo,
     this.truncated = false,
-  }) : payload = Map.unmodifiable(payload);
+  }) : payload = _deepFreeze(payload);
 
   final String protocolVersion;
   final String sessionId;

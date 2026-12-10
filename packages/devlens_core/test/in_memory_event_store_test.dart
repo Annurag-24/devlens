@@ -64,7 +64,7 @@ void main() {
 
     test('oldest event is evicted when maxBytes exceeded', () {
       final store = InMemoryEventStore(
-          maxEvents: 1000, maxBytes: 300, maxEventBytes: 256 * 1024);
+          maxEvents: 1000, maxBytes: 300, maxEventBytes: 300);
       final e1 = makeEnvelope({'x': 'a' * 50}, eventId: 'id1');
       final e2 = makeEnvelope({'x': 'b' * 50}, eventId: 'id2');
       final e3 = makeEnvelope({'x': 'c' * 50}, eventId: 'id3');
@@ -76,7 +76,7 @@ void main() {
 
     test('totalBytes never exceeds maxBytes after eviction', () {
       final store = InMemoryEventStore(
-          maxEvents: 1000, maxBytes: 500, maxEventBytes: 256 * 1024);
+          maxEvents: 1000, maxBytes: 500, maxEventBytes: 500);
       for (var i = 0; i < 20; i++) {
         store.write(makeEnvelope({'x': 'y' * 20}, eventId: 'id$i'));
       }
@@ -239,6 +239,13 @@ void main() {
 
     test('ArgumentError when maxEventBytes is zero', () {
       expect(() => InMemoryEventStore(maxEventBytes: 0), throwsArgumentError);
+    });
+
+    test('ArgumentError when maxEventBytes exceeds maxBytes', () {
+      expect(
+        () => InMemoryEventStore(maxBytes: 1024, maxEventBytes: 2048),
+        throwsArgumentError,
+      );
     });
   });
 

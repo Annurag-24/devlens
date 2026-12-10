@@ -1,6 +1,5 @@
 import 'package:devlens_core/devlens_core.dart';
 import 'package:devlens_protocol/devlens_protocol.dart';
-import 'package:logging/logging.dart' as dart_logging;
 import 'package:uuid/uuid.dart';
 
 import 'log_capture_config.dart';
@@ -16,8 +15,7 @@ class LogCapture {
         _ingress = ingress,
         _sessionId = sessionId,
         _deviceId = deviceId,
-        _redactor = LogRedactor(config),
-        _log = dart_logging.Logger('LogCapture');
+        _redactor = LogRedactor(config);
 
   static LogCapture? _instance;
   static const _uuid = Uuid();
@@ -27,7 +25,6 @@ class LogCapture {
   final String _sessionId;
   final String _deviceId;
   final LogRedactor _redactor;
-  final dart_logging.Logger _log;
   int _sequenceNumber = 0;
 
   static void initialize({

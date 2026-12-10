@@ -1,7 +1,16 @@
 name: devlens_flutter
-description: DevLens Flutter SDK — connect Flutter apps to DevLens Desktop for debugging.
+description: DevLens Flutter SDK — connect Flutter apps to DevLens Desktop for real-time debugging of network, logs, database, performance, and device info.
 version: 0.1.0
-publish_to: none
+homepage: https://github.com/Annurag-24/devlens
+repository: https://github.com/Annurag-24/devlens
+issue_tracker: https://github.com/Annurag-24/devlens/issues
+
+topics:
+  - devlens
+  - debugging
+  - flutter
+  - inspector
+  - network
 
 environment:
   sdk: '>=3.0.0 <4.0.0'

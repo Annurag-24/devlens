@@ -1,7 +1,15 @@
 name: devlens_protocol
 description: DevLens shared event protocol - platform-independent event envelope and serialization.
 version: 0.1.0
-publish_to: none
+homepage: https://github.com/Annurag-24/devlens
+repository: https://github.com/Annurag-24/devlens
+issue_tracker: https://github.com/Annurag-24/devlens/issues
+
+topics:
+  - devlens
+  - debugging
+  - protocol
+  - events
 
 environment:
   sdk: '>=3.0.0 <4.0.0'

@@ -45,6 +45,7 @@ class _ConnectionScreenState extends ConsumerState<ConnectionScreen> {
           serverPort: int.tryParse(_portController.text.trim()) ?? 8765,
           pairingToken: _tokenController.text.trim(),
         ),
+        networkCapture: const NetworkCaptureConfig(captureResponseBody: true),
       );
       _listenToConnectionState();
     } catch (e) {

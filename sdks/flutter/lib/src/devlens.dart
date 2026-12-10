@@ -2,7 +2,13 @@ import 'dart:async';
 
 import 'package:devlens_core/devlens_core.dart';
 import 'package:devlens_protocol/devlens_protocol.dart';
+import 'package:devlens_storage_sqlite/devlens_storage_sqlite.dart';
 import 'package:logging/logging.dart';
+import 'package:meta/meta.dart';
+import 'package:path/path.dart' show join;
+import 'package:path_provider/path_provider.dart';
+import 'package:sqflite/sqflite.dart' show databaseFactory;
+import 'package:sqflite_common/sqflite.dart' show DatabaseFactory;
 import 'package:uuid/uuid.dart';
 
 import 'custom/custom_event_capture.dart';
@@ -23,6 +29,12 @@ import 'sdk_connection.dart';
 class DevLens {
   static _DevLensState? _state;
   static final Logger _log = Logger('DevLens');
+
+  @visibleForTesting
+  static String? debugSqliteDbPath;
+
+  @visibleForTesting
+  static DatabaseFactory? debugDatabaseFactory;
   static PerformanceMonitor? _performanceMonitor;
   static DeviceMetadataCollector? _deviceCollector;
   static CustomEventCapture? _customCapture;
@@ -84,6 +96,63 @@ class DevLens {
     if (_state?.localSessionId != localSessionId) return;
 
     _state!.deviceId = deviceId;
+
+    if (config.sqlitePersistence) {
+      SqliteEventStore? sqliteStore;
+      StreamSubscription<EventEnvelope>? sqliteSub;
+      try {
+        final String resolvedPath;
+        if (debugSqliteDbPath != null) {
+          resolvedPath = debugSqliteDbPath!;
+        } else {
+          final dbDir = await getApplicationSupportDirectory();
+          resolvedPath = join(dbDir.path, 'devlens_events.db');
+        }
+
+        if (_state?.localSessionId != localSessionId) return;
+
+        sqliteStore = await SqliteEventStore.open(
+          dbPath: resolvedPath,
+          factory: debugDatabaseFactory ?? databaseFactory,
+          maxPendingWrites: 500,
+        );
+        await sqliteStore.closeDanglingSessions();
+        await sqliteStore.openSession(
+          localSessionId,
+          deviceId,
+          config.appName,
+          config.appVersion,
+        );
+        sqliteSub = store.liveEvents.listen(sqliteStore.enqueue);
+        _state!.sqliteStore = sqliteStore;
+        _state!.sqliteSubscription = sqliteSub;
+        _state!.retentionTimer = Timer(const Duration(seconds: 2), () async {
+          if (_state?.localSessionId != localSessionId) return;
+          try {
+            await sqliteStore!.runRetention(
+              retentionDays: config.sqliteRetentionDays,
+              maxRowsPerModule: config.sqliteMaxRowsPerModule,
+            );
+          } catch (e, st) {
+            _log.warning('DevLens SQLite retention error: $e', e, st);
+          }
+        });
+      } catch (e, st) {
+        _log.warning(
+            'DevLens SQLite init failed — continuing in memory-only mode: $e',
+            e,
+            st);
+        await sqliteSub?.cancel();
+        try {
+          await sqliteStore?.close();
+        } catch (_) {}
+        if (_state != null) {
+          _state!.sqliteStore = null;
+          _state!.sqliteSubscription = null;
+          _state!.retentionTimer = null;
+        }
+      }
+    }
 
     if (config.desktopSyncEnabled) {
       final appId =
@@ -187,6 +256,18 @@ class DevLens {
   }
 
   static Future<void> dispose() async {
+    // Capture before clearing state so async teardown can reference them.
+    final state = _state;
+    final sqliteSessionId = state?.localSessionId;
+    final sqliteStore = state?.sqliteStore;
+    final conn = state?.connection;
+    final sqliteSub = state?.sqliteSubscription;
+
+    // Clear state synchronously so callers that don't await see null immediately.
+    state?.retentionTimer?.cancel();
+    state?.store.dispose();
+    _state = null;
+
     NetworkCapture.dispose();
     LogCapture.dispose();
     DatabaseCapture.dispose();
@@ -195,10 +276,13 @@ class DevLens {
     _deviceCollector = null;
     _customCapture = null;
     _activeCorrelationId = null;
-    final conn = _state?.connection;
-    _state?.store.dispose();
-    _state = null;
+
+    await sqliteSub?.cancel();
     await conn?.dispose().timeout(const Duration(seconds: 3), onTimeout: () {});
+    if (sqliteStore != null && sqliteSessionId != null) {
+      await sqliteStore.closeSession(sqliteSessionId);
+      await sqliteStore.close();
+    }
   }
 
   static Future<void> refreshDeviceInfo() async {
@@ -279,6 +363,35 @@ class DevLens {
   static bool get isInitialized => _state != null;
 
   static DevLensConfig? get config => _state?.config;
+
+  static Stream<EventEnvelope> get eventStream =>
+      _state?.store.liveEvents ?? const Stream.empty();
+
+  static List<EventEnvelope> get recentEvents =>
+      _state?.store.snapshot ?? const [];
+
+  static Future<List<EventEnvelope>> queryEvents(EventQuery q) {
+    final store = _state?.sqliteStore;
+    if (store == null) {
+      throw StateError(
+          'DevLens.queryEvents() requires sqlitePersistence=true in DevLensConfig');
+    }
+    return store.query(q);
+  }
+
+  static Future<List<SessionRecord>> listSessions() {
+    final store = _state?.sqliteStore;
+    if (store == null) {
+      throw StateError(
+          'DevLens.listSessions() requires sqlitePersistence=true in DevLensConfig');
+    }
+    return store.listSessions();
+  }
+
+  static int get sqliteDroppedWrites =>
+      _state?.sqliteStore?.droppedWrites ?? 0;
+
+  static int get sqliteFailedWrites => _state?.sqliteStore?.failedWrites ?? 0;
 }
 
 class _DevLensState {
@@ -290,13 +403,12 @@ class _DevLensState {
   });
 
   final DevLensConfig config;
-  // connection is null until after the first await in init() completes,
-  // and remains null in local-only mode (desktopSyncEnabled=false).
   SdkConnection? connection;
   final LocalEventPipeline pipeline;
   final InMemoryEventStore store;
   final String localSessionId;
-  // Set after the deviceId await in init(); null during the brief window
-  // before that await completes.
   String? deviceId;
+  SqliteEventStore? sqliteStore;
+  StreamSubscription<EventEnvelope>? sqliteSubscription;
+  Timer? retentionTimer;
 }

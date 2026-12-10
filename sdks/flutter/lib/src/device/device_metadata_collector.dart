@@ -5,6 +5,7 @@ import 'package:devlens_core/devlens_core.dart';
 import 'package:devlens_protocol/devlens_protocol.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:logging/logging.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:uuid/uuid.dart';
 
@@ -24,11 +25,15 @@ class DeviceMetadataCollector {
   final String _deviceId;
   final EventIngress _ingress;
   final _uuid = const Uuid();
+  final _log = Logger('DeviceMetadataCollector');
   int _sequence = 0;
 
   Future<void> collect() async {
     try {
       final event = await _buildEvent();
+      final eventType = _sequence == 1
+          ? DeviceEventType.deviceInfo
+          : DeviceEventType.deviceInfoRefresh;
       final envelope = EventEnvelope(
         protocolVersion: ProtocolVersion.currentString,
         sessionId: event.sessionId,
@@ -36,15 +41,14 @@ class DeviceMetadataCollector {
         eventId: event.eventId,
         correlationId: event.correlationId,
         module: EventModule.device,
-        eventType: _sequence == 1
-            ? DeviceEventType.deviceInfo
-            : DeviceEventType.deviceInfoRefresh,
+        eventType: eventType,
         timestamp: event.timestamp,
         payload: event.toJson(),
       );
       _ingress.submit(envelope);
-    } catch (e) {
-      // Collection failure is non-fatal; device metadata is best-effort.
+      _log.info('Device metadata collected for session $_sessionId');
+    } catch (e, st) {
+      _log.warning('Device metadata collection failed: $e', e, st);
     }
   }
 

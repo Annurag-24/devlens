@@ -31,6 +31,7 @@ class DeviceEventProcessor {
       final event = DeviceInfoEvent.fromJson(envelope.payload);
       _latestBySession[event.sessionId] = event;
       _deviceInfoController.add(event);
+      _log.info('Device info received for session ${event.sessionId}');
       await _timelineProcessor.onDeviceInfo(event, envelope.sessionId);
     } catch (e) {
       _log.warning('Failed to process device event: $e');

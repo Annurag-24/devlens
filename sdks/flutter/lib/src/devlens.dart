@@ -60,7 +60,11 @@ class DevLens {
     // Assign state SYNCHRONOUSLY before any await so localSessionId and ingress
     // are non-null immediately — apps that do not await init() can read them.
     final localSessionId = const Uuid().v4();
-    final store = InMemoryEventStore();
+    final store = InMemoryEventStore(
+      maxEvents: config.maxInMemoryEvents,
+      maxBytes: config.maxInMemoryBytes,
+      maxEventBytes: config.maxEventBytes,
+    );
     final pipeline = LocalEventPipeline(
       localSessionId: localSessionId,
       store: store,
@@ -79,28 +83,30 @@ class DevLens {
     // Guard: dispose() may have been called while we awaited device-id I/O.
     if (_state?.localSessionId != localSessionId) return;
 
-    final appId =
-        '${config.appName.toLowerCase().replaceAll(' ', '.')}.${const Uuid().v4().substring(0, 8)}';
+    if (config.desktopSyncEnabled) {
+      final appId =
+          '${config.appName.toLowerCase().replaceAll(' ', '.')}.${const Uuid().v4().substring(0, 8)}';
 
-    final connection = SdkConnection(
-      config: config,
-      deviceId: deviceId,
-      appId: appId,
-      log: _log,
-    );
-    pipeline.addTransport(connection);
-    _state!.connection = connection;
+      final connection = SdkConnection(
+        config: config,
+        deviceId: deviceId,
+        appId: appId,
+        log: _log,
+      );
+      pipeline.addTransport(connection);
+      _state!.connection = connection;
 
-    try {
-      await connection.connect();
-    } catch (e) {
-      _log.warning('DevLens initial connection failed — will retry: $e');
-    }
+      try {
+        await connection.connect();
+      } catch (e) {
+        _log.warning('DevLens initial connection failed — will retry: $e');
+      }
 
-    // Guard: dispose() may have been called while we awaited connection.
-    if (_state?.localSessionId != localSessionId) {
-      await connection.dispose();
-      return;
+      // Guard: dispose() may have been called while we awaited connection.
+      if (_state?.localSessionId != localSessionId) {
+        await connection.dispose();
+        return;
+      }
     }
 
     if (networkCapture != null && networkCapture.enabled) {

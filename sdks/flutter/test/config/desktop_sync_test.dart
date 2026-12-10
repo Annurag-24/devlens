@@ -60,13 +60,22 @@ void main() {
       expect(c.validate(), anyElement(contains('pairingToken')));
     });
 
-    test('null (auto): host non-empty but token empty → validation error', () {
+    test('null (auto): non-loopback host but token empty → validation error', () {
+      const c = DevLensConfig(
+        appName: 'A',
+        appVersion: '1.0',
+        serverHost: '192.168.1.100',
+      );
+      expect(c.validate(), anyElement(contains('pairingToken')));
+    });
+
+    test('null (auto): loopback host with no token → passes validation', () {
       const c = DevLensConfig(
         appName: 'A',
         appVersion: '1.0',
         serverHost: '127.0.0.1',
       );
-      expect(c.validate(), anyElement(contains('pairingToken')));
+      expect(c.validate(), isEmpty);
     });
 
     test('null (auto): host non-empty but token empty → desktopSyncEnabled false', () {

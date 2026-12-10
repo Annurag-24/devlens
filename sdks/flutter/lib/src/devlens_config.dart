@@ -104,7 +104,7 @@ class DevLensConfig {
     if (enableDesktopSync == true && pairingToken.isEmpty) {
       errors.add('pairingToken is required when enableDesktopSync is true');
     }
-    if (enableDesktopSync == null && serverHost.isNotEmpty && pairingToken.isEmpty) {
+    if (enableDesktopSync == null && serverHost.isNotEmpty && !isLoopback && pairingToken.isEmpty) {
       errors.add('pairingToken is required when serverHost is set');
     }
     if (enableDesktopSync == null && serverHost.isEmpty && pairingToken.isNotEmpty) {

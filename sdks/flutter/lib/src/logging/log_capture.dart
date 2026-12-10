@@ -1,48 +1,44 @@
-import 'dart:collection';
-
+import 'package:devlens_core/devlens_core.dart';
 import 'package:devlens_protocol/devlens_protocol.dart';
 import 'package:logging/logging.dart' as dart_logging;
 import 'package:uuid/uuid.dart';
 
-import '../network/event_sink.dart';
 import 'log_capture_config.dart';
 import 'log_redactor.dart';
 
 class LogCapture {
   LogCapture._({
     required LogCaptureConfig config,
-    required NetworkEventSink sink,
+    required EventIngress ingress,
     required String sessionId,
     required String deviceId,
   })  : _config = config,
-        _sink = sink,
+        _ingress = ingress,
         _sessionId = sessionId,
         _deviceId = deviceId,
         _redactor = LogRedactor(config),
         _log = dart_logging.Logger('LogCapture');
 
   static LogCapture? _instance;
-  static const int _maxQueueSize = 1000;
   static const _uuid = Uuid();
 
   final LogCaptureConfig _config;
-  final NetworkEventSink _sink;
+  final EventIngress _ingress;
   final String _sessionId;
   final String _deviceId;
   final LogRedactor _redactor;
   final dart_logging.Logger _log;
-  final Queue<EventEnvelope> _queue = Queue();
   int _sequenceNumber = 0;
 
   static void initialize({
     required LogCaptureConfig config,
-    required NetworkEventSink sink,
+    required EventIngress ingress,
     required String sessionId,
     required String deviceId,
   }) {
     _instance = LogCapture._(
       config: config,
-      sink: sink,
+      ingress: ingress,
       sessionId: sessionId,
       deviceId: deviceId,
     );
@@ -89,25 +85,6 @@ class LogCapture {
       payload: event.toJson(),
     );
 
-    _enqueue(envelope);
-  }
-
-  void _enqueue(EventEnvelope envelope) {
-    if (_sink.isConnected) {
-      _drainQueue();
-      _sink.sendEvent(envelope);
-      return;
-    }
-    if (_queue.length >= _maxQueueSize) {
-      _queue.removeFirst();
-      _log.fine('Log event queue full — dropped oldest event');
-    }
-    _queue.add(envelope);
-  }
-
-  void _drainQueue() {
-    while (_queue.isNotEmpty && _sink.isConnected) {
-      _sink.sendEvent(_queue.removeFirst());
-    }
+    _ingress.submit(envelope);
   }
 }

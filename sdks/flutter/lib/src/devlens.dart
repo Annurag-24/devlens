@@ -119,7 +119,7 @@ class DevLens {
     if (logConfig.enabled) {
       LogCapture.initialize(
         config: logConfig,
-        sink: connection,
+        ingress: pipeline,
         sessionId: localSessionId,
         deviceId: deviceId,
       );
@@ -128,14 +128,14 @@ class DevLens {
     final dbConfig = databaseCapture ?? const DatabaseCaptureConfig();
     DatabaseCapture.initialize(
       config: dbConfig,
-      sink: connection,
+      ingress: pipeline,
       sessionId: localSessionId,
       deviceId: deviceId,
       sdkVersion: '0.1.0',
     );
 
     _customCapture = CustomEventCapture(
-      sink: connection,
+      ingress: pipeline,
       sessionId: localSessionId,
       deviceId: deviceId,
       sdkVersion: '0.1.0',

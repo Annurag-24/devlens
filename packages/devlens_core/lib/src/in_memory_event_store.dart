@@ -11,7 +11,17 @@ class InMemoryEventStore implements EventStore {
     this.maxEvents = 1000,
     this.maxBytes = 8 * 1024 * 1024,
     this.maxEventBytes = 256 * 1024,
-  }) : _controller = StreamController<EventEnvelope>.broadcast();
+  }) : _controller = StreamController<EventEnvelope>.broadcast() {
+    if (maxEvents <= 0) {
+      throw ArgumentError.value(maxEvents, 'maxEvents', 'must be > 0');
+    }
+    if (maxBytes <= 0) {
+      throw ArgumentError.value(maxBytes, 'maxBytes', 'must be > 0');
+    }
+    if (maxEventBytes <= 0) {
+      throw ArgumentError.value(maxEventBytes, 'maxEventBytes', 'must be > 0');
+    }
+  }
 
   final int maxEvents;
   final int maxBytes;
@@ -38,8 +48,8 @@ class InMemoryEventStore implements EventStore {
           ? _truncatePayload(envelope, maxEventBytes)
           : envelope;
     } catch (_) {
-      toStore = envelope.copyWith(
-          payload: {'_unencodable': true}, truncated: true);
+      toStore =
+          envelope.copyWith(payload: {'_unencodable': true}, truncated: true);
     }
 
     _buffer.add(
@@ -58,6 +68,9 @@ class InMemoryEventStore implements EventStore {
 
   @override
   Future<List<EventEnvelope>> query(EventQuery q) {
+    if (q.limit < 0) {
+      throw ArgumentError.value(q.limit, 'limit', 'must be >= 0');
+    }
     var results = _buffer._events.where((e) => e.sessionId == q.sessionId);
 
     if (q.module != null) {
@@ -132,11 +145,15 @@ class _RingBuffer {
     bool Function(EventEnvelope) test, {
     void Function(EventEnvelope)? onRemoved,
   }) {
-    final toRemove = _events.where(test).toList();
-    for (final e in toRemove) {
-      _events.remove(e);
-      _totalBytes -= e.byteSize;
-      onRemoved?.call(e);
+    var count = _events.length;
+    while (count-- > 0) {
+      final e = _events.removeFirst();
+      if (test(e)) {
+        _totalBytes -= e.byteSize;
+        onRemoved?.call(e);
+      } else {
+        _events.addLast(e);
+      }
     }
   }
 }

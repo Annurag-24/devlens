@@ -10,22 +10,44 @@ class LocalEventPipeline implements EventIngress {
   LocalEventPipeline({
     required this.localSessionId,
     required EventStore store,
-  }) : _store = store;
+    void Function(Object error, StackTrace stack)? onTransportError,
+  })  : _store = store,
+        _onTransportError = onTransportError;
 
   final String localSessionId;
   final EventStore _store;
+  final void Function(Object, StackTrace)? _onTransportError;
   final List<EventTransport> _transports = [];
+  final List<EventEnvelope> _pendingSubmits = [];
   int _seqCounter = 0;
+  bool _submitting = false;
 
   void addTransport(EventTransport transport) => _transports.add(transport);
-  void removeTransport(EventTransport transport) => _transports.remove(transport);
+  void removeTransport(EventTransport transport) =>
+      _transports.remove(transport);
 
   @override
   void submit(EventEnvelope envelope) {
+    if (_submitting) {
+      _pendingSubmits.add(envelope);
+      return;
+    }
+    _submitting = true;
+    try {
+      _processSubmit(envelope);
+      while (_pendingSubmits.isNotEmpty) {
+        _processSubmit(_pendingSubmits.removeAt(0));
+      }
+    } finally {
+      _submitting = false;
+    }
+  }
+
+  void _processSubmit(EventEnvelope envelope) {
     final seq = ++_seqCounter;
     final normalized = envelope.copyWith(sessionId: localSessionId, seqNo: seq);
     if (!_store.write(normalized)) {
-      _seqCounter--; // roll back — duplicate was dropped
+      _seqCounter--;
       return;
     }
     for (final transport in List<EventTransport>.from(_transports)) {
@@ -36,8 +58,7 @@ class LocalEventPipeline implements EventIngress {
   void _safeTransportSend(EventTransport transport, EventEnvelope envelope) {
     runZonedGuarded(
       () => transport.sendEvent(envelope),
-      // ignore: avoid_print
-      (err, _) => print('[devlens_core] transport error: $err'),
+      _onTransportError ?? (_, __) {},
     );
   }
 }

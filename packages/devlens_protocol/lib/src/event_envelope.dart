@@ -12,10 +12,10 @@ class EventEnvelope {
     required this.module,
     required this.eventType,
     required this.timestamp,
-    required this.payload,
+    required Map<String, dynamic> payload,
     this.seqNo,
     this.truncated = false,
-  });
+  }) : payload = Map.unmodifiable(payload);
 
   final String protocolVersion;
   final String sessionId;

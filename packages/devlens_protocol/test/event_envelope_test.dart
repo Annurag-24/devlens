@@ -162,10 +162,27 @@ void main() {
     });
 
     test('fromJson round-trips seqNo and truncated', () {
-      final original = makeEnvelope({'x': 1}).copyWith(seqNo: 7, truncated: true);
+      final original =
+          makeEnvelope({'x': 1}).copyWith(seqNo: 7, truncated: true);
       final roundTripped = EventEnvelope.fromJson(original.toJson());
       expect(roundTripped.seqNo, 7);
       expect(roundTripped.truncated, isTrue);
+    });
+
+    test('payload is unmodifiable after construction', () {
+      final e = makeEnvelope({'x': 1});
+      expect(() => e.payload['y'] = 2, throwsUnsupportedError);
+    });
+
+    test('payload remains unmodifiable after copyWith', () {
+      final e = makeEnvelope({'x': 1}).copyWith(payload: {'a': 1});
+      expect(() => e.payload['b'] = 2, throwsUnsupportedError);
+    });
+
+    test('payload is unmodifiable after fromJson', () {
+      final original = makeEnvelope({'x': 1});
+      final roundTripped = EventEnvelope.fromJson(original.toJson());
+      expect(() => roundTripped.payload['y'] = 2, throwsUnsupportedError);
     });
   });
 

@@ -1,13 +1,10 @@
 import 'dart:convert';
 
 import 'package:devlens_core/devlens_core.dart';
-import 'package:devlens_core/src/in_memory_event_store.dart';
 import 'package:devlens_protocol/devlens_protocol.dart';
 import 'package:test/test.dart';
 
 import 'helpers/test_envelopes.dart';
-
-// ignore_for_file: unnecessary_import
 
 void main() {
   group('truncation', () {
@@ -66,8 +63,8 @@ void main() {
     });
 
     test('oldest event is evicted when maxBytes exceeded', () {
-      final store =
-          InMemoryEventStore(maxEvents: 1000, maxBytes: 300, maxEventBytes: 256 * 1024);
+      final store = InMemoryEventStore(
+          maxEvents: 1000, maxBytes: 300, maxEventBytes: 256 * 1024);
       final e1 = makeEnvelope({'x': 'a' * 50}, eventId: 'id1');
       final e2 = makeEnvelope({'x': 'b' * 50}, eventId: 'id2');
       final e3 = makeEnvelope({'x': 'c' * 50}, eventId: 'id3');
@@ -78,13 +75,12 @@ void main() {
     });
 
     test('totalBytes never exceeds maxBytes after eviction', () {
-      final store =
-          InMemoryEventStore(maxEvents: 1000, maxBytes: 500, maxEventBytes: 256 * 1024);
+      final store = InMemoryEventStore(
+          maxEvents: 1000, maxBytes: 500, maxEventBytes: 256 * 1024);
       for (var i = 0; i < 20; i++) {
         store.write(makeEnvelope({'x': 'y' * 20}, eventId: 'id$i'));
       }
-      final total =
-          store.snapshot.fold<int>(0, (s, e) => s + e.byteSize);
+      final total = store.snapshot.fold<int>(0, (s, e) => s + e.byteSize);
       expect(total, lessThanOrEqualTo(500));
     });
   });
@@ -149,14 +145,12 @@ void main() {
         () async {
       final store = InMemoryEventStore();
       for (var i = 0; i < 3; i++) {
-        store.write(
-            makeEnvelope({'i': i}, sessionId: 's', eventId: 'e$i')
-                .copyWith(seqNo: i + 1));
+        store.write(makeEnvelope({'i': i}, sessionId: 's', eventId: 'e$i')
+            .copyWith(seqNo: i + 1));
       }
-      final results = await store.query(
-          const EventQuery(sessionId: 's', limit: 10, ascending: false));
-      expect(
-          results.first.seqNo, greaterThan(results.last.seqNo!));
+      final results = await store
+          .query(const EventQuery(sessionId: 's', limit: 10, ascending: false));
+      expect(results.first.seqNo, greaterThan(results.last.seqNo!));
     });
   });
 
@@ -208,14 +202,13 @@ void main() {
     test('stored event byteSize does not exceed maxEventBytes', () {
       const max = 500;
       final store = InMemoryEventStore(maxEventBytes: max);
-      final large = makeEnvelope(
-          {'body': 'x' * 1000, 'url': '/api/test'}, eventId: 'e1');
+      final large =
+          makeEnvelope({'body': 'x' * 1000, 'url': '/api/test'}, eventId: 'e1');
       store.write(large);
       expect(store.snapshot.first.byteSize, lessThanOrEqualTo(max));
     });
 
-    test(
-        'truncation skips oversized entries but keeps subsequent smaller ones',
+    test('truncation skips oversized entries but keeps subsequent smaller ones',
         () {
       const max = 400;
       final store = InMemoryEventStore(maxEventBytes: max);
@@ -228,6 +221,49 @@ void main() {
       expect(stored.payload.containsKey('url'), isTrue,
           reason: 'small entry after oversized one should still be kept');
       expect(stored.payload['_truncated'], isTrue);
+    });
+  });
+
+  group('constructor validation', () {
+    test('ArgumentError when maxEvents is zero', () {
+      expect(() => InMemoryEventStore(maxEvents: 0), throwsArgumentError);
+    });
+
+    test('ArgumentError when maxEvents is negative', () {
+      expect(() => InMemoryEventStore(maxEvents: -1), throwsArgumentError);
+    });
+
+    test('ArgumentError when maxBytes is zero', () {
+      expect(() => InMemoryEventStore(maxBytes: 0), throwsArgumentError);
+    });
+
+    test('ArgumentError when maxEventBytes is zero', () {
+      expect(() => InMemoryEventStore(maxEventBytes: 0), throwsArgumentError);
+    });
+  });
+
+  group('query validation', () {
+    test('ArgumentError when limit is negative', () {
+      final store = InMemoryEventStore();
+      expect(
+        () => store.query(const EventQuery(sessionId: 's', limit: -1)),
+        throwsArgumentError,
+      );
+    });
+  });
+
+  group('removeWhere efficiency', () {
+    test('clear by sessionId correctly updates totalBytes', () async {
+      final store = InMemoryEventStore(
+          maxEvents: 100, maxBytes: 1024 * 1024, maxEventBytes: 256 * 1024);
+      store.write(makeEnvelope({'x': 1}, sessionId: 'A', eventId: 'a1'));
+      store.write(makeEnvelope({'x': 2}, sessionId: 'A', eventId: 'a2'));
+      store.write(makeEnvelope({'x': 3}, sessionId: 'B', eventId: 'b1'));
+      await store.clear(sessionId: 'A');
+      final remaining = store.snapshot;
+      expect(remaining.map((e) => e.sessionId), everyElement('B'));
+      store.write(makeEnvelope({'x': 4}, sessionId: 'C', eventId: 'c1'));
+      expect(store.snapshot.length, 2); // b1 + c1
     });
   });
 

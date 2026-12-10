@@ -17,7 +17,6 @@ class DeviceEventProcessor {
 
   Stream<DeviceInfoEvent> get deviceInfoStream => _deviceInfoController.stream;
 
-  /// Returns a snapshot of the latest device info received per sessionId.
   Map<String, DeviceInfoEvent> get latestMetadata =>
       Map.unmodifiable(_latestBySession);
 

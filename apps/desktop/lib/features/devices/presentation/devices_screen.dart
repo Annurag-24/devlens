@@ -41,7 +41,6 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
   @override
   void initState() {
     super.initState();
-    // Pre-populate with any events that arrived before this screen was opened.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final cached = ref.read(deviceEventProcessorProvider).latestMetadata;

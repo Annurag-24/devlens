@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
+import 'package:devlens_core/devlens_core.dart';
 import 'package:devlens_protocol/devlens_protocol.dart';
 import 'package:logging/logging.dart';
 import 'package:uuid/uuid.dart';
@@ -16,7 +17,7 @@ import 'network/event_sink.dart';
 
 enum SdkConnectionState { disconnected, connecting, handshaking, connected, reconnecting, error }
 
-class SdkConnection implements NetworkEventSink {
+class SdkConnection implements NetworkEventSink, EventTransport {
   SdkConnection({
     required DevLensConfig config,
     required String deviceId,

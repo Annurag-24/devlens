@@ -103,6 +103,9 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
         pairingState.whenOrNull(data: (s) => s == PairingState.open) ?? false;
 
     final sessions = activeSessions.whenOrNull(data: (s) => s) ?? [];
+    // Demo data only shown when server is not running — once server starts,
+    // show the real state so users see "waiting for connection" not fake devices.
+    final effectiveShowDemo = showDemo && !isListening;
     final filteredSessions = sessions
         .where((s) =>
             _search.isEmpty ||
@@ -137,7 +140,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
             onTap: _togglePairing,
           ),
         ],
-        if (showDemo && sessions.isEmpty) ...[
+        if (effectiveShowDemo && sessions.isEmpty) ...[
           const SizedBox(width: SpacingTokens.sm),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -159,7 +162,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
 
     final deviceList = _buildDeviceList(
       context,
-      showDemo: showDemo,
+      showDemo: effectiveShowDemo,
       sessions: filteredSessions,
       selectedSessionId: selectedSessionId,
       colors: colors,

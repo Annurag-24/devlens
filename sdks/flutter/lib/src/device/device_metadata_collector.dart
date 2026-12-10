@@ -1,36 +1,48 @@
 import 'dart:io' show Platform;
 
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:devlens_core/devlens_core.dart';
 import 'package:devlens_protocol/devlens_protocol.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:uuid/uuid.dart';
 
-typedef DeviceEventDispatch = void Function(DeviceInfoEvent);
-
 class DeviceMetadataCollector {
   DeviceMetadataCollector({
     required String sessionId,
     required String sdkVersion,
     required String deviceId,
-    required DeviceEventDispatch onEvent,
+    required EventIngress ingress,
   })  : _sessionId = sessionId,
         _sdkVersion = sdkVersion,
         _deviceId = deviceId,
-        _onEvent = onEvent;
+        _ingress = ingress;
 
   final String _sessionId;
   final String _sdkVersion;
   final String _deviceId;
-  final DeviceEventDispatch _onEvent;
+  final EventIngress _ingress;
   final _uuid = const Uuid();
   int _sequence = 0;
 
   Future<void> collect() async {
     try {
       final event = await _buildEvent();
-      _onEvent(event);
+      final envelope = EventEnvelope(
+        protocolVersion: ProtocolVersion.currentString,
+        sessionId: event.sessionId,
+        deviceId: event.deviceId,
+        eventId: event.eventId,
+        correlationId: event.correlationId,
+        module: EventModule.device,
+        eventType: _sequence == 1
+            ? DeviceEventType.deviceInfo
+            : DeviceEventType.deviceInfoRefresh,
+        timestamp: event.timestamp,
+        payload: event.toJson(),
+      );
+      _ingress.submit(envelope);
     } catch (e) {
       // Collection failure is non-fatal; device metadata is best-effort.
     }

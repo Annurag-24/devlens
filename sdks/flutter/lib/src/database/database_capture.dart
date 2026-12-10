@@ -1,59 +1,52 @@
 import 'dart:async';
-import 'dart:collection';
 
+import 'package:devlens_core/devlens_core.dart';
 import 'package:devlens_protocol/devlens_protocol.dart';
-import 'package:logging/logging.dart';
 import 'package:uuid/uuid.dart';
 
-import '../network/event_sink.dart';
 import 'database_capture_config.dart';
 import 'database_event_builder.dart';
 
 class DatabaseCapture {
   DatabaseCapture._({
     required DatabaseCaptureConfig config,
-    required NetworkEventSink sink,
+    required EventIngress ingress,
     required String sessionId,
     required String deviceId,
     required String sdkVersion,
   })  : _config = config,
-        _sink = sink,
+        _ingress = ingress,
         _deviceId = deviceId,
         _builder = DatabaseEventBuilder(
           config: config,
           sessionId: sessionId,
           sdkVersion: sdkVersion,
-        ),
-        _log = Logger('DatabaseCapture');
+        );
 
   static DatabaseCapture? _instance;
 
   final DatabaseCaptureConfig _config;
-  final NetworkEventSink _sink;
+  final EventIngress _ingress;
   final String _deviceId;
   final DatabaseEventBuilder _builder;
-  final Logger _log;
-  final Queue<EventEnvelope> _queue = Queue();
   static const _uuid = Uuid();
 
-  int _droppedCount = 0;
   Timer? _flushTimer;
 
   static void initialize({
     required DatabaseCaptureConfig config,
-    required NetworkEventSink sink,
+    required EventIngress ingress,
     required String sessionId,
     required String deviceId,
     required String sdkVersion,
   }) {
     _instance = DatabaseCapture._(
       config: config,
-      sink: sink,
+      ingress: ingress,
       sessionId: sessionId,
       deviceId: deviceId,
       sdkVersion: sdkVersion,
     );
-    _instance!._startFlushTimer();
   }
 
   static DatabaseCapture? get instance => _instance;
@@ -61,13 +54,6 @@ class DatabaseCapture {
   static void dispose() {
     _instance?._flushTimer?.cancel();
     _instance = null;
-  }
-
-  void _startFlushTimer() {
-    _flushTimer = Timer.periodic(
-      Duration(milliseconds: _config.batchMaxAgeMs),
-      (_) => _flush(),
-    );
   }
 
   void recordQuery({
@@ -117,7 +103,7 @@ class DatabaseCapture {
       payload: event.toJson(),
     );
 
-    _enqueue(envelope);
+    _ingress.submit(envelope);
   }
 
   void sendConnectionEvent({
@@ -154,7 +140,7 @@ class DatabaseCapture {
       payload: event.toJson(),
     );
 
-    _sink.sendEvent(envelope);
+    _ingress.submit(envelope);
   }
 
   void sendSchemaEvent(DatabaseSchemaEvent event) {
@@ -168,30 +154,6 @@ class DatabaseCapture {
       timestamp: event.capturedAt,
       payload: event.toJson(),
     );
-    _sink.sendEvent(envelope);
-  }
-
-  void _enqueue(EventEnvelope envelope) {
-    if (_queue.length >= _config.maxQueuedEvents) {
-      _queue.removeFirst();
-      _droppedCount++;
-      if (_droppedCount % 100 == 1) {
-        _log.warning('Database event queue full — dropped $_droppedCount events');
-      }
-    }
-    _queue.addLast(envelope);
-
-    if (_queue.length >= _config.batchSize) {
-      _flush();
-    }
-  }
-
-  void _flush() {
-    if (_queue.isEmpty) return;
-    if (!_sink.isConnected) return;
-
-    while (_queue.isNotEmpty) {
-      _sink.sendEvent(_queue.removeFirst());
-    }
+    _ingress.submit(envelope);
   }
 }

@@ -99,14 +99,14 @@ class DevLens {
 
     // Guard: dispose() may have been called while we awaited connection.
     if (_state?.localSessionId != localSessionId) {
-      connection.dispose();
+      await connection.dispose();
       return;
     }
 
     if (networkCapture != null && networkCapture.enabled) {
       NetworkCapture.initialize(
         config: networkCapture,
-        sink: connection,
+        ingress: pipeline,
         sessionId: localSessionId,
         deviceId: deviceId,
         sdkVersion: '0.1.0',
@@ -119,7 +119,7 @@ class DevLens {
     if (logConfig.enabled) {
       LogCapture.initialize(
         config: logConfig,
-        sink: connection,
+        ingress: pipeline,
         sessionId: localSessionId,
         deviceId: deviceId,
       );
@@ -128,14 +128,14 @@ class DevLens {
     final dbConfig = databaseCapture ?? const DatabaseCaptureConfig();
     DatabaseCapture.initialize(
       config: dbConfig,
-      sink: connection,
+      ingress: pipeline,
       sessionId: localSessionId,
       deviceId: deviceId,
       sdkVersion: '0.1.0',
     );
 
     _customCapture = CustomEventCapture(
-      sink: connection,
+      ingress: pipeline,
       sessionId: localSessionId,
       deviceId: deviceId,
       sdkVersion: '0.1.0',
@@ -145,21 +145,7 @@ class DevLens {
       sessionId: localSessionId,
       sdkVersion: '0.1.0',
       deviceId: deviceId,
-      onEvent: (event) {
-        final envelope = EventEnvelope(
-          protocolVersion: ProtocolVersion.currentString,
-          sessionId: event.sessionId,
-          deviceId: event.deviceId,
-          eventId: event.eventId,
-          correlationId: event.correlationId,
-          module: EventModule.device,
-          eventType:
-              event.sequence == 0 ? DeviceEventType.deviceInfo : DeviceEventType.deviceInfoRefresh,
-          timestamp: event.timestamp,
-          payload: event.toJson(),
-        );
-        connection.sendEvent(envelope);
-      },
+      ingress: pipeline,
     );
     unawaited(_deviceCollector!.collect());
   }
@@ -176,7 +162,7 @@ class DevLens {
       return;
     }
     _performanceMonitor ??= PerformanceMonitor(
-      sink: conn,
+      ingress: state.pipeline,
       sessionId: state.localSessionId,
       deviceId: conn.deviceId,
       targetFps: targetFps,
@@ -192,7 +178,7 @@ class DevLens {
     _performanceMonitor?.markStartup(label, startedAt: startedAt);
   }
 
-  static void dispose() {
+  static Future<void> dispose() async {
     NetworkCapture.dispose();
     LogCapture.dispose();
     DatabaseCapture.dispose();
@@ -201,9 +187,10 @@ class DevLens {
     _deviceCollector = null;
     _customCapture = null;
     _activeCorrelationId = null;
-    _state?.connection?.dispose();
+    final conn = _state?.connection;
     _state?.store.dispose();
     _state = null;
+    await conn?.dispose().timeout(const Duration(seconds: 3), onTimeout: () {});
   }
 
   static Future<void> refreshDeviceInfo() async {

@@ -1,31 +1,27 @@
-import 'dart:collection';
-
+import 'package:devlens_core/devlens_core.dart';
 import 'package:devlens_protocol/devlens_protocol.dart';
 import 'package:uuid/uuid.dart';
 
-import '../network/event_sink.dart';
 import 'custom_redactor.dart';
 
 class CustomEventCapture {
   CustomEventCapture({
-    required NetworkEventSink sink,
+    required EventIngress ingress,
     required String sessionId,
     required String deviceId,
     required String sdkVersion,
-  })  : _sink = sink,
+  })  : _ingress = ingress,
         _sessionId = sessionId,
         _deviceId = deviceId,
         _sdkVersion = sdkVersion;
 
-  static const int _maxQueueSize = 500;
   static const _uuid = Uuid();
 
-  final NetworkEventSink _sink;
+  final EventIngress _ingress;
   final String _sessionId;
   final String _deviceId;
   final String _sdkVersion;
   final _redactor = CustomRedactor();
-  final Queue<EventEnvelope> _queue = Queue();
 
   void track(
     String eventName, {
@@ -94,24 +90,6 @@ class CustomEventCapture {
       payload: event.toJson(),
     );
 
-    _enqueue(envelope);
-  }
-
-  void _enqueue(EventEnvelope envelope) {
-    if (_sink.isConnected) {
-      _drainQueue();
-      _sink.sendEvent(envelope);
-      return;
-    }
-    if (_queue.length >= _maxQueueSize) {
-      _queue.removeFirst();
-    }
-    _queue.add(envelope);
-  }
-
-  void _drainQueue() {
-    while (_queue.isNotEmpty && _sink.isConnected) {
-      _sink.sendEvent(_queue.removeFirst());
-    }
+    _ingress.submit(envelope);
   }
 }

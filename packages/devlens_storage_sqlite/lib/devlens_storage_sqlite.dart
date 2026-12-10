@@ -1,1 +1,1 @@
-// Barrel export — populated as implementation tasks complete.
+export 'src/devlens_database.dart';

@@ -72,7 +72,8 @@ class DevLensConfig {
   ///
   /// Resolves [enableDesktopSync]: auto-enabled when [serverHost] is non-empty
   /// and [enableDesktopSync] is null.
-  bool get desktopSyncEnabled => enableDesktopSync ?? serverHost.isNotEmpty;
+  bool get desktopSyncEnabled =>
+      enableDesktopSync ?? (serverHost.isNotEmpty && pairingToken.isNotEmpty);
 
   bool get isLoopback =>
       serverHost == '127.0.0.1' || serverHost == 'localhost' || serverHost == '::1';

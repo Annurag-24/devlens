@@ -69,6 +69,15 @@ void main() {
       expect(c.validate(), anyElement(contains('pairingToken')));
     });
 
+    test('null (auto): host non-empty but token empty → desktopSyncEnabled false', () {
+      const c = DevLensConfig(
+        appName: 'A',
+        appVersion: '1.0',
+        serverHost: '127.0.0.1',
+      );
+      expect(c.desktopSyncEnabled, isFalse);
+    });
+
     test('null (auto): token non-empty but host empty → validation error', () {
       const c = DevLensConfig(
         appName: 'A',

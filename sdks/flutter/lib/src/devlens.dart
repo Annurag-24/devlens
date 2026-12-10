@@ -83,6 +83,8 @@ class DevLens {
     // Guard: dispose() may have been called while we awaited device-id I/O.
     if (_state?.localSessionId != localSessionId) return;
 
+    _state!.deviceId = deviceId;
+
     if (config.desktopSyncEnabled) {
       final appId =
           '${config.appName.toLowerCase().replaceAll(' ', '.')}.${const Uuid().v4().substring(0, 8)}';
@@ -162,15 +164,15 @@ class DevLens {
       _log.warning('DevLens not initialized — cannot start performance monitor');
       return;
     }
-    final conn = state.connection;
-    if (conn == null) {
-      _log.warning('DevLens not fully connected — cannot start performance monitor');
+    final deviceId = state.deviceId;
+    if (deviceId == null) {
+      _log.warning('DevLens not ready — deviceId not yet assigned');
       return;
     }
     _performanceMonitor ??= PerformanceMonitor(
       ingress: state.pipeline,
       sessionId: state.localSessionId,
-      deviceId: conn.deviceId,
+      deviceId: deviceId,
       targetFps: targetFps,
     );
     _performanceMonitor!.start();
@@ -288,9 +290,13 @@ class _DevLensState {
   });
 
   final DevLensConfig config;
-  // connection is null until after the first await in init() completes.
+  // connection is null until after the first await in init() completes,
+  // and remains null in local-only mode (desktopSyncEnabled=false).
   SdkConnection? connection;
   final LocalEventPipeline pipeline;
   final InMemoryEventStore store;
   final String localSessionId;
+  // Set after the deviceId await in init(); null during the brief window
+  // before that await completes.
+  String? deviceId;
 }

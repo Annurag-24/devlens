@@ -8,6 +8,7 @@ const _localConfig = DevLensConfig(
 );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   tearDown(() => DevLens.dispose());
 
   test('local-only config has desktopSyncEnabled=false', () {
@@ -57,5 +58,10 @@ void main() {
 
   test('local-only wsUri returns empty string', () {
     expect(_localConfig.wsUri, isEmpty);
+  });
+
+  test('startPerformance() does not throw in local-only mode', () async {
+    await DevLens.init(config: _localConfig);
+    expect(() => DevLens.startPerformance(), returnsNormally);
   });
 }

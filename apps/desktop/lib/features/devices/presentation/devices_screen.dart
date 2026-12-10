@@ -53,7 +53,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
 
   Future<void> _toggleServer() async {
     final server = ref.read(transportServerProvider);
-    final state = ref.read(transportStateProvider).valueOrNull;
+    final state = server.currentState;
     if (state is TransportListening) {
       await server.stop();
     } else if (state is TransportStopped || state is TransportError) {

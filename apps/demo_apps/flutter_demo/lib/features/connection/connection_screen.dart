@@ -36,6 +36,7 @@ class _ConnectionScreenState extends ConsumerState<ConnectionScreen> {
   Future<void> _connect() async {
     setState(() => _connecting = true);
     try {
+      if (DevLens.isInitialized) DevLens.dispose();
       await DevLens.init(
         config: DevLensConfig(
           appName: 'DevLens Demo App',
@@ -45,6 +46,7 @@ class _ConnectionScreenState extends ConsumerState<ConnectionScreen> {
           pairingToken: _tokenController.text.trim(),
         ),
       );
+      _listenToConnectionState();
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Connection error: $e')));
@@ -54,8 +56,15 @@ class _ConnectionScreenState extends ConsumerState<ConnectionScreen> {
     }
   }
 
+  void _listenToConnectionState() {
+    DevLens.connectionState?.listen((state) {
+      if (mounted) ref.read(connectionStateProvider.notifier).update(state);
+    });
+  }
+
   void _disconnect() {
     DevLens.dispose();
+    ref.read(connectionStateProvider.notifier).update(SdkConnectionState.disconnected);
     setState(() {});
   }
 

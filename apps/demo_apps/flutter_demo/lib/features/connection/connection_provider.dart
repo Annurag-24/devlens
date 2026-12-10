@@ -11,6 +11,14 @@ class ConnectionConfig {
 
 final connectionConfigProvider = StateProvider<ConnectionConfig>((ref) => const ConnectionConfig());
 
-final connectionStateProvider = StreamProvider<SdkConnectionState>((ref) {
-  return DevLens.connectionState ?? const Stream.empty();
-});
+/// Notifier that the connection screen updates directly after init/dispose.
+final connectionStateProvider =
+    StateNotifierProvider<ConnectionStateNotifier, AsyncValue<SdkConnectionState>>(
+  (ref) => ConnectionStateNotifier(),
+);
+
+class ConnectionStateNotifier extends StateNotifier<AsyncValue<SdkConnectionState>> {
+  ConnectionStateNotifier() : super(const AsyncData(SdkConnectionState.disconnected));
+
+  void update(SdkConnectionState s) => state = AsyncData(s);
+}

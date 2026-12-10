@@ -1,5 +1,8 @@
 export 'src/devlens.dart';
 export 'src/devlens_config.dart';
+export 'package:devlens_core/devlens_core.dart' show EventQuery;
+export 'package:devlens_storage_sqlite/devlens_storage_sqlite.dart'
+    show SessionRecord;
 export 'src/devlens_exceptions.dart';
 export 'package:devlens_protocol/devlens_protocol.dart' show DevLensLogLevel;
 export 'src/logging/adapters/logging_package_adapter.dart';

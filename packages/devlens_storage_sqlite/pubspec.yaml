@@ -1,0 +1,21 @@
+name: devlens_storage_sqlite
+description: DevLens optional SQLite persistence — implements EventStore via sqflite_common.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  devlens_core:
+    path: ../devlens_core
+  devlens_protocol:
+    path: ../devlens_protocol
+  sqflite_common: ^2.5.0
+  path: ^1.9.0
+
+dev_dependencies:
+  lints: ^3.0.0
+  test: ^1.24.0
+  sqflite_common_ffi: ^2.3.0
+  uuid: ^4.0.0

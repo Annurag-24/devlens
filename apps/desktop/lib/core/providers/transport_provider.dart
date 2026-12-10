@@ -77,6 +77,7 @@ final connectionOrchestratorProvider = Provider<ConnectionOrchestrator>((ref) {
     customEventProcessor: ref.watch(customEventProcessorProvider),
     log: Logger('ConnectionOrchestrator'),
   );
+  orchestrator.start();
   ref.onDispose(() => orchestrator.dispose());
   return orchestrator;
 });

@@ -108,17 +108,51 @@ class SqliteEventStore implements EventStore {
         truncated: (row['truncated'] as int) != 0,
       );
 
-  // ── Session lifecycle (Task 6) ───────────────────────────────────────────
+  // ── Session lifecycle ────────────────────────────────────────────────────
 
   Future<void> openSession(
-      String sessionId, String deviceId, String appName, String appVersion) =>
-      throw UnimplementedError();
+      String sessionId, String deviceId, String appName, String appVersion) async {
+    await _db.database.insert('sessions', {
+      'session_id': sessionId,
+      'device_id': deviceId,
+      'app_name': appName,
+      'app_version': appVersion,
+      'started_at': DateTime.now().millisecondsSinceEpoch,
+      'ended_at': null,
+    });
+  }
 
-  Future<void> closeSession(String sessionId) => throw UnimplementedError();
+  Future<void> closeSession(String sessionId) async {
+    await _db.database.update(
+      'sessions',
+      {'ended_at': DateTime.now().millisecondsSinceEpoch},
+      where: 'session_id = ?',
+      whereArgs: [sessionId],
+    );
+  }
 
-  Future<void> closeDanglingSessions() => throw UnimplementedError();
+  Future<void> closeDanglingSessions() async {
+    await _db.database.update(
+      'sessions',
+      {'ended_at': DateTime.now().millisecondsSinceEpoch},
+      where: 'ended_at IS NULL',
+    );
+  }
 
-  Future<List<SessionRecord>> listSessions() => throw UnimplementedError();
+  Future<List<SessionRecord>> listSessions() async {
+    final rows = await _db.database.rawQuery(
+        'SELECT * FROM sessions ORDER BY started_at DESC');
+    return rows.map((r) => SessionRecord(
+          sessionId: r['session_id'] as String,
+          deviceId: r['device_id'] as String,
+          appName: r['app_name'] as String?,
+          appVersion: r['app_version'] as String?,
+          startedAt: DateTime.fromMillisecondsSinceEpoch(r['started_at'] as int),
+          endedAt: r['ended_at'] == null
+              ? null
+              : DateTime.fromMillisecondsSinceEpoch(r['ended_at'] as int),
+        )).toList();
+  }
 
   // ── Retention (Task 7) ───────────────────────────────────────────────────
 

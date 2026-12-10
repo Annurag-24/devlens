@@ -166,6 +166,44 @@ class SqliteEventStore implements EventStore {
     return _retentionFuture!;
   }
 
-  Future<void> _doRetention(int retentionDays, int maxRowsPerModule) =>
-      throw UnimplementedError();
+  Future<void> _doRetention(int retentionDays, int maxRowsPerModule) async {
+    if (retentionDays > 0) {
+      final cutoff = DateTime.now()
+          .subtract(Duration(days: retentionDays))
+          .millisecondsSinceEpoch;
+      var deleted = 0;
+      do {
+        deleted = await _db.database.rawDelete(
+          'DELETE FROM events WHERE id IN '
+          '(SELECT id FROM events WHERE timestamp_ms < ? LIMIT 1000)',
+          [cutoff],
+        );
+      } while (deleted > 0);
+    }
+
+    if (maxRowsPerModule > 0) {
+      final modules = await _db.database
+          .rawQuery('SELECT DISTINCT module FROM events');
+      for (final row in modules) {
+        final module = row['module'] as String;
+        final count = (await _db.database.rawQuery(
+                'SELECT COUNT(*) as c FROM events WHERE module = ?',
+                [module]))
+            .first['c'] as int;
+        final excess = count - maxRowsPerModule;
+        if (excess <= 0) continue;
+        var remaining = excess;
+        while (remaining > 0) {
+          final batch = remaining < 1000 ? remaining : 1000;
+          await _db.database.rawDelete(
+            'DELETE FROM events WHERE id IN '
+            '(SELECT id FROM events WHERE module = ? '
+            'ORDER BY timestamp_ms ASC, id ASC LIMIT ?)',
+            [module, batch],
+          );
+          remaining -= batch;
+        }
+      }
+    }
+  }
 }
